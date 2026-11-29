@@ -1,5 +1,11 @@
 # Changelog
 
+## V55
+
+- Keep coin digits and the Four Score pause edges in physical player storage.
+- Continue batching empty enemy slots after the first native update. Stream consecutive custom sprite tiles through their rows.
+- Record 2,053 missed updates. The repeated V54 run records 2,324 when both builds finish each final update.
+
 ## V54
 
 - Keep enemy box scans in the resident projectile bank and call the native reaction on contact.

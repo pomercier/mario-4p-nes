@@ -10,16 +10,16 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V54** |
-| SHA-256 | `f047521c9e99d64d68fb79a6447ddc6cf64b89809e8ee19ce0931b10599dbdc2` |
+| Reference build | **V55** |
+| SHA-256 | `1299ffb4bd6a399b78335a89aeb552100c3e2a0c40bee8142c80a1dcace9770b` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **79%** |
+| Estimated project completion | **81%** |
 | Next | Profile sustained stalls in 5-4 and other crowded scenes |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V54 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V55 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -33,7 +33,7 @@ Toad and Peach’s fireball motion now runs directly against their cartridge RAM
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V54](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V55](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -48,12 +48,13 @@ Toad and Peach’s fireball motion now runs directly against their cartridge RAM
 | V50 | Grouped sprite rows for a costly animation pose and cheaper underwater processing. |
 | V51–V52 | Faster water and projectile dispatch, a faithful solo attract camera, and the recovered 1-Up cue. |
 | V53–V54 | Resident projectile updates, smaller bubble-mask paths, and batched firebar geometry. |
+| V55 | Resident coin digits and controller edges, shorter enemy passes, and streamed custom sprite rows. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 2,323 in V54.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 2,053 in V55.](docs/media/cadence.png)
 
-V54 misses **2,323 updates**, down **28.4%** from V52. Forty-two scenes improve, and all 192 match the reference trajectories and measured workloads. The longest consecutive slowdown falls from 166 to 55 updates. In 7-2 it falls from 166 to 41. The workload covers 32 levels, three forms and two input patterns. [Chart data](docs/frame-timing.csv)
+V55 misses **2,053 updates**, down **11.7%** from the repeated V54 count of 2,324. All 192 cases match actor trajectories and measured object workloads. Fifty-two cases improve. A separate 48-case run with staggered controller inputs preserves recorded enemy and projectile states and lowers misses from **1,024 to 909**. Both builds measure through the end of each final update. The previous V54 result was 2,323 before this change. [Chart data](docs/frame-timing.csv)
 
 ## Known limitations
 

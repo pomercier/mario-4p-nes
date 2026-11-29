@@ -116,7 +116,7 @@ def timeline(version):
         ("V31 → V37", "SHARED ENGINE", ("Eliminations, platforms", "and transformations")),
         ("V39 → V41", "DRAW AND RESET", ("Resets, springs", "and graphics")),
         ("V44 → V45", "TRANSITIONS", ("Four-player benchmark", "and pipe exits")),
-        (f"V47 → {version}", "FRAME TIMING", ("Resident hitboxes,", "projectiles and water")),
+        (f"V47 → {version}", "FRAME TIMING", ("Resident actor state,", "enemy and sprite passes")),
     ]
     coords = [(39, 152), (423, 152), (807, 152), (807, 365), (423, 365), (39, 365)]
     centers = [(x + 175, y - 26) for x, y in coords]
