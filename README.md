@@ -2,7 +2,7 @@
 
 ![Mario 4P arcade artwork with a cartridge and four color-coded controllers](docs/media/arcade.png)
 
-[Hardware and roadmap](HARDWARE.md) · [Contributing](CONTRIBUTING.md) · [Rights](LEGAL.md)
+[Engine notes](docs/engine.md) · [Hardware and roadmap](HARDWARE.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Rights](LEGAL.md)
 
 Four people play together as Mario, Luigi, Toad, and Peach, each with small, super, and fire forms. The original Super Mario Bros. sets the standard for physics, interactions, graphics, sound, and pacing. The project targets a stock NES with Four Score and preserves the objects, projectiles, and collisions.
 
