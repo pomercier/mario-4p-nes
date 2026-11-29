@@ -1,5 +1,16 @@
 # Changelog
 
+## V52
+
+- Connect bubble geometry directly to the sprite stage and shorten the shared frame path.
+- Record 3,245 missed updates and improve 31 of 192 scenes against V50.
+
+## V51
+
+- Make the common underwater and projectile paths cheaper.
+- Restore the solo title-demo camera and the extra-life cue for an award recovered during a death.
+- Record 3,305 missed updates in the same benchmark.
+
 ## V50
 
 - Group an expensive player pose into one banked draw and reuse shared underwater checks.

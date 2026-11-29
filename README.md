@@ -10,16 +10,16 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V50** |
-| SHA-256 | `959ea65314f1721c1db43c044df775e74a35aa98fb41faf73f7969ef9cdd9a82` |
+| Reference build | **V52** |
+| SHA-256 | `83fa4e179c452bf99f7f8e1c6795351c157c0dad2dd642665f4f2efb67b6b5d6` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **75%** |
+| Estimated project completion | **76%** |
 | Next | Reduce the remaining long stalls in water and crowded scenes |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V50 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V52 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -29,7 +29,7 @@ Resident collision rectangles keep player identities stable across pair swaps. E
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V50](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V52](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -42,16 +42,17 @@ Resident collision rectangles keep player identities stable across pair swaps. E
 | V48 | Solo Game Over matches the native terminal task. The comparison tracks both NES frames and engine ticks. |
 | V49 | Resident player hitboxes, faster terrain and enemy processing, and preserved awards during a death reload. |
 | V50 | Grouped sprite rows for a costly animation pose and cheaper underwater processing. |
+| V51–V52 | Faster water and projectile dispatch, a faithful solo attract camera, and the recovered 1-Up cue. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 3,389 in V50.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 3,245 in V52.](docs/media/cadence.png)
 
-V50 misses **3,389 updates**, down **12.5%** from V49 and **22.2%** from V48. The longest streak falls from 185 to 168 consecutive misses. Sixteen scenes improve and all 192 match their reference trajectories and measured workloads. The workload combines 32 levels, three forms and two input patterns. [Chart data](docs/frame-timing.csv)
+V52 misses **3,245 updates**, down **4.2%** from V50. The four-fire walking scene in 2-2 drops from **175 to 131 misses**. Thirty-one scenes improve and all 192 match the reference trajectories and measured workloads. The workload combines 32 levels, three forms and two input patterns. [Chart data](docs/frame-timing.csv)
 
 ## Known limitations
 
-Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The solo title demo has six one-pixel camera differences in the long replay, and audio cue ordering during simultaneous rewards and a death needs dedicated validation. [Hardware and roadmap](HARDWARE.md)
+Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The longest streak is 166 missed updates in 7-2. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
 
 ## Build status
 

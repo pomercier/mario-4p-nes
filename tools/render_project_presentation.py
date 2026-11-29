@@ -78,12 +78,12 @@ def controller(draw, x, y, color):
     draw.rectangle((x + 42, y + 7, x + 53, y + 10), fill=color)
 
 
-def hero():
+def hero(version):
     image, draw = canvas(410)
     draw.rectangle((20, 20, 1179, 388), outline=EDGE, width=2)
     draw.line((42, 86, 1158, 86), fill=EDGE, width=2)
     label(draw, "NES   /   FOUR SCORE", 49, 49, color=SKY, bold=True)
-    label(draw, "V50  •  NTSC", 1150, 49, color=GOLD, bold=True, anchor="rt")
+    label(draw, f"{version}  •  NTSC", 1150, 49, color=GOLD, bold=True, anchor="rt")
     for x, y in [(740, 133), (977, 120), (1104, 156), (718, 259), (1083, 277)]:
         diamond(draw, x, y, 5, SKY)
     label(draw, "CO-OP ENGINE", 52, 115, 20, MUTED, bold=True)
@@ -106,7 +106,7 @@ def hero():
     image.save(MEDIA / "arcade.png", optimize=True)
 
 
-def timeline():
+def timeline(version):
     image, draw = canvas(640)
     label(draw, "CHECKPOINTS", 38, 30, 38, GOLD, bold=True)
     label(draw, "THE VERSION TIMELINE", 1160, 43, 20, MUTED, anchor="rt")
@@ -116,7 +116,7 @@ def timeline():
         ("V31 → V37", "SHARED ENGINE", ("Eliminations, platforms", "and transformations")),
         ("V39 → V41", "DRAW AND RESET", ("Resets, springs", "and graphics")),
         ("V44 → V45", "TRANSITIONS", ("Four-player benchmark", "and pipe exits")),
-        ("V47 → V50", "FRAME TIMING", ("Resident hitboxes,", "grouped sprite rows")),
+        (f"V47 → {version}", "FRAME TIMING", ("Resident hitboxes,", "sprite and water passes")),
     ]
     coords = [(39, 152), (423, 152), (807, 152), (807, 365), (423, 365), (39, 365)]
     centers = [(x + 175, y - 26) for x, y in coords]
@@ -135,10 +135,8 @@ def timeline():
     image.save(MEDIA / "timeline.png", optimize=True)
 
 
-def cadence():
+def cadence(rows):
     image, draw = canvas(460)
-    with (ROOT / "docs" / "frame-timing.csv").open(newline="") as data:
-        rows = list(csv.DictReader(data))
     label(draw, "FRAME TIMING IN NTSC EMULATION", 45, 34, 34, GOLD, bold=True)
     label(draw, f"{rows[-1]['scenes']} scenes  /  missed updates", 46, 83, 22, MUTED)
     chart = (120, 135, 1135, 359)
@@ -196,7 +194,10 @@ def engine():
 
 if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
-    hero()
-    timeline()
-    cadence()
+    with (ROOT / "docs" / "frame-timing.csv").open(newline="") as data:
+        timing = list(csv.DictReader(data))
+    version = timing[-1]["version"]
+    hero(version)
+    timeline(version)
+    cadence(timing)
     engine()
