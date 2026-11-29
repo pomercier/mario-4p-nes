@@ -116,7 +116,7 @@ def timeline(version):
         ("V31 → V37", "SHARED ENGINE", ("Eliminations, platforms", "and transformations")),
         ("V39 → V41", "DRAW AND RESET", ("Resets, springs", "and graphics")),
         ("V44 → V45", "TRANSITIONS", ("Four-player benchmark", "and pipe exits")),
-        (f"V47 → {version}", "FRAME TIMING", ("Resident hitboxes,", "sprite and water passes")),
+        (f"V47 → {version}", "FRAME TIMING", ("Resident hitboxes,", "projectiles and water")),
     ]
     coords = [(39, 152), (423, 152), (807, 152), (807, 365), (423, 365), (39, 365)]
     centers = [(x + 175, y - 26) for x, y in coords]
@@ -143,7 +143,8 @@ def cadence(rows):
     left, top, right, bottom = chart
     panel(draw, chart)
     values = [int(row["missed_updates"]) for row in rows]
-    step = 250 if max(values) - min(values) > 800 else 100
+    span = max(values) - min(values)
+    step = 500 if span > 1600 else 250 if span > 800 else 100
     low = min(values) // step * step
     high = (max(values) + step - 1) // step * step
     for tick in range(low, high + 1, step):
@@ -159,7 +160,7 @@ def cadence(rows):
     for i, ((x, y), row, value) in enumerate(zip(points, rows, values)):
         color = GOLD if i == len(rows) - 1 else SKY
         diamond(draw, x, y, 8, color)
-        label(draw, f"{value:,}", x, y - 31, 20, INK, bold=True, anchor="mt")
+        label(draw, f"{value:,}", x, y - 31, 18, INK, bold=True, anchor="mt")
         label(draw, row["version"], x, 375, 22, color, bold=True, anchor="mt")
     label(draw, "Zoomed vertical scale  /  Fewer missed updates means smoother pacing.", 47, 425, 18, MUTED)
     image.save(MEDIA / "cadence.png", optimize=True)
@@ -192,6 +193,40 @@ def engine():
     image.save(MEDIA / "engine.png", optimize=True)
 
 
+def projectile_flow():
+    frames = []
+    for step in range(4):
+        image, draw = canvas(400)
+        label(draw, "EIGHT INDEPENDENT FIREBALL SLOTS", 40, 33, 34, GOLD, bold=True)
+        label(draw, "V54  /  PROJECTILE UPDATE", 41, 85, 19, MUTED)
+        stages = [
+            ("1  INPUT", "Two slots per player"),
+            ("2  MOTION", "Position and bounce"),
+            ("3  BOX SCAN", "Shared enemies"),
+            ("4  OUTPUT", "Native hit and draw"),
+        ]
+        for i, (name, description) in enumerate(stages):
+            x = 41 + 287 * i
+            color = GOLD if i == step else EDGE
+            panel(draw, (x, 133, x + 255, 226), color)
+            label(draw, name, x + 15, 149, 22, color if i == step else SKY, bold=True)
+            label(draw, description, x + 15, 187, 17)
+            if i < len(stages) - 1:
+                draw.line((x + 256, 180, x + 284, 180), fill=SKY, width=3)
+        for i, (name, color) in enumerate(zip(("MARIO", "LUIGI", "TOAD", "PEACH"), PLAYER_COLORS)):
+            x = 41 + 287 * i
+            panel(draw, (x, 279, x + 255, 342), color)
+            label(draw, name, x + 15, 300, 20, color, bold=True)
+            for slot in range(2):
+                cx = x + 186 + slot * 38
+                diamond(draw, cx, 310, 10, color if step in (1, 2) else MUTED)
+        label(draw, "MARIO / LUIGI  ·  NES RAM", 45, 362, 17, MUTED)
+        label(draw, "TOAD / PEACH  ·  CARTRIDGE RAM", 620, 362, 17, MUTED)
+        frames.append(image)
+    frames[0].save(MEDIA / "projectile-flow.gif", save_all=True, append_images=frames[1:],
+                   duration=[1100, 1100, 1100, 1700], loop=0, optimize=True)
+
+
 if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
     with (ROOT / "docs" / "frame-timing.csv").open(newline="") as data:
@@ -201,3 +236,4 @@ if __name__ == "__main__":
     timeline(version)
     cadence(timing)
     engine()
+    projectile_flow()

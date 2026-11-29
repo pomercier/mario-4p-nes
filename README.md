@@ -10,16 +10,16 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V52** |
-| SHA-256 | `83fa4e179c452bf99f7f8e1c6795351c157c0dad2dd642665f4f2efb67b6b5d6` |
+| Reference build | **V54** |
+| SHA-256 | `f047521c9e99d64d68fb79a6447ddc6cf64b89809e8ee19ce0931b10599dbdc2` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **76%** |
-| Next | Reduce the remaining long stalls in water and crowded scenes |
+| Estimated project completion | **79%** |
+| Next | Profile sustained stalls in 5-4 and other crowded scenes |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V52 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V54 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -27,9 +27,13 @@ Mario, Luigi, Toad, and Peach each read their own controller and have their own 
 
 Resident collision rectangles keep player identities stable across pair swaps. Each pass reuses the original collision and movement routines where possible. The graphics path selects CHR banks and prepares OAM for the PPU. Award and hazard events feed the APU queues.
 
+![Animated diagram of each owner’s two fireball slots and the four stages of a projectile update.](docs/media/projectile-flow.gif)
+
+Toad and Peach’s fireball motion now runs directly against their cartridge RAM. Enemy overlap checks stay there until contact calls for the shared native hit reaction.
+
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V52](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V54](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -43,16 +47,17 @@ Resident collision rectangles keep player identities stable across pair swaps. E
 | V49 | Resident player hitboxes, faster terrain and enemy processing, and preserved awards during a death reload. |
 | V50 | Grouped sprite rows for a costly animation pose and cheaper underwater processing. |
 | V51–V52 | Faster water and projectile dispatch, a faithful solo attract camera, and the recovered 1-Up cue. |
+| V53–V54 | Resident projectile updates, smaller bubble-mask paths, and batched firebar geometry. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 3,245 in V52.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 2,323 in V54.](docs/media/cadence.png)
 
-V52 misses **3,245 updates**, down **4.2%** from V50. The four-fire walking scene in 2-2 drops from **175 to 131 misses**. Thirty-one scenes improve and all 192 match the reference trajectories and measured workloads. The workload combines 32 levels, three forms and two input patterns. [Chart data](docs/frame-timing.csv)
+V54 misses **2,323 updates**, down **28.4%** from V52. Forty-two scenes improve, and all 192 match the reference trajectories and measured workloads. The longest consecutive slowdown falls from 166 to 55 updates. In 7-2 it falls from 166 to 41. The workload covers 32 levels, three forms and two input patterns. [Chart data](docs/frame-timing.csv)
 
 ## Known limitations
 
-Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The longest streak is 166 missed updates in 7-2. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
+Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The longest remaining streak is 55 consecutive misses in 5-4. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
 
 ## Build status
 

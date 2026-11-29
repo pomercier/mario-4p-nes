@@ -1,5 +1,17 @@
 # Changelog
 
+## V54
+
+- Keep enemy box scans in the resident projectile bank and call the native reaction on contact.
+- Reduce the repeated player checks for each firebar point.
+- Record 2,323 missed updates and a longest streak of 55 across the 192-scene comparison.
+
+## V53
+
+- Update Toad and Peach’s fireballs directly in cartridge RAM.
+- Use exact lookup tables for the underwater bubble masks.
+- Record 2,426 missed updates in the same comparison.
+
 ## V52
 
 - Connect bubble geometry directly to the sprite stage and shorten the shared frame path.
