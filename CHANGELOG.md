@@ -1,5 +1,12 @@
 # Changelog
 
+## V59
+
+- Emit full player poses directly and keep the existing partial-pose path.
+- Prepare and check firebar segments in one bank and keep shot allocation with each owner.
+- Resolve ordinary castle floor without the generic terrain fallback.
+- Record 1,456 misses and a longest streak of 51 across 192 matched scenes.
+
 ## V58
 
 - Keep each player’s 100-coin life tally in physical storage.

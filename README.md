@@ -10,16 +10,16 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V58** |
-| SHA-256 | `5635881b408498160958bb3d33dd8cdae309de1480c3e6526107d6f0524a48c3` |
+| Reference build | **V59** |
+| SHA-256 | `6f8a96d62faa0a209476ac1175d3eb7f52ab2633c6826e2a3ac800d99027d20e` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **82%** |
+| Estimated project completion | **84%** |
 | Next | Reduce pair-state exchange and terrain costs in 5-4 and 8-1 |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V58 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V59 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -33,7 +33,7 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V58](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V59](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -52,16 +52,17 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 | V56 | Fused enemy coordinates and clipping, faster player edges, and a shared projectile movement core. |
 | V57 | Grouped second-pair drawing and state exchange, and reuse of enemy visibility in collision setup. |
 | V58 | Resident 100-coin life tallies for all four players. |
+| V59 | Direct player poses, shared firebar geometry and contact dispatch, expanded terrain handling, and resident shot allocation. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,776 in V58, with the longest streak falling from 186 in V48 to 55 in V58.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,456 in V59, with the longest streak falling from 186 in V48 to 51 in V59.](docs/media/cadence.png)
 
-V58 misses **1,776 updates**, down **13.5%** from V55 and 59.9% from the historical V41 result. All 192 cases match V57 for actor trajectories and measured object workloads. Twenty-three cases improve. In a separate 48-case run with staggered controls, actor, enemy and projectile traces match and misses fall from **909 to 834** across V55 to V58. The longest streak remains 55 in 5-4. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
+V59 misses **1,456 updates**, down **18.0%** from V58 and **67.1%** from the historical V41 result. Actor trajectories and workload match across all 192 scenes. Fifty scenes improve, and the number with no misses increases from 133 to 141. The separate 48-scene run preserves actor, enemy and projectile traces and reduces misses from **834 to 719**. The longest streak falls from 55 to 51 in 5-4. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
 ## Known limitations
 
-Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The longest remaining streak is 55 consecutive misses in 5-4. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
+Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. The longest remaining streak is 51 consecutive misses in 5-4. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
 
 ## Build status
 

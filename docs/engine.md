@@ -31,3 +31,7 @@ Enemy preparation now computes screen-relative coordinates and exact visibility 
 ## V58
 
 The 100-coin tally stays at its physical address. Coin collection updates that owner’s counter directly, and the original life and sound queue still run on rollover.
+
+## V59
+
+The full-pose renderer writes the same OAM records directly. Firebar amplitude tables replace repeated coordinate folding, and the emitter keeps its bank mapped across all segments. An ordinary castle-floor contact can complete inside the terrain worker. Projectile allocation and ordinary firebar injuries use the extra pair’s physical storage.
