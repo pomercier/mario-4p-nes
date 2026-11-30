@@ -43,3 +43,8 @@ Firebar tables store the signed coordinates for each phase. The bubble update pa
 ## V61 and V62
 
 Enemy clipping derives from a single camera-relative position. Enemies with ordinary visible positions skip the retirement margin calculation. The sprite worker prepares shared coordinates before emitting tiles. Spring countdowns, launch impulses and horizontal subpixels stay with the physical player. Player motion selects the appropriate storage at its two native entries.
+
+
+## V63
+
+Player and bubble clipping reuse camera-relative positions. The terrain worker classifies a shared contact tile once when both foot samples agree. A firebar prepares its player contact geometry once and still checks each segment in order. The extra pair prepares projectile rectangles on the same update phase as the native enemy collision pass. Movement, bounce, drawing, and hit reactions retain their existing order.

@@ -1,5 +1,11 @@
 # Changelog
 
+## V63
+
+- Reuse camera-relative coordinates in player and bubble clipping, and classify an identical floor tile once.
+- Share player contact geometry across firebar segments and calculate resident projectile boxes on the native enemy-collision phase.
+- Record 1,142 missed updates across 192 matched scenes and a maximum streak of 43. Seven solo replays match the measured original behavior.
+
 ## V62
 
 - Keep horizontal subpixels with the physical player and select their storage directly in player movement.
