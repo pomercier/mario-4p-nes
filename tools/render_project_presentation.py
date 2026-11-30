@@ -135,8 +135,8 @@ def timeline(version):
     image.save(MEDIA / "timeline.png", optimize=True)
 
 
-def cadence(rows):
-    image, draw = canvas(460)
+def cadence(rows, streaks):
+    image, draw = canvas(680)
     label(draw, "FRAME TIMING IN NTSC EMULATION", 45, 34, 34, GOLD, bold=True)
     label(draw, f"{rows[-1]['scenes']} scenes  /  missed updates", 46, 83, 22, MUTED)
     chart = (120, 135, 1135, 359)
@@ -162,7 +162,20 @@ def cadence(rows):
         diamond(draw, x, y, 8, color)
         label(draw, f"{value:,}", x, y - 31, 18, INK, bold=True, anchor="mt")
         label(draw, row["version"], x, 375, 22, color, bold=True, anchor="mt")
-    label(draw, "Zoomed vertical scale  /  Fewer missed updates means smoother pacing.", 47, 425, 18, MUTED)
+    label(draw, "LONGEST CONSECUTIVE STREAK", 47, 428, 23, GOLD, bold=True)
+    label(draw, "Measured versions", 1135, 432, 17, MUTED, anchor="rt")
+    panel(draw, (left, 469, right, 624))
+    streak_points = [(x, 606 - round(114 * streaks[row["version"]] / 200), streaks[row["version"]])
+                     for (x, _), row in zip(points, rows) if row["version"] in streaks]
+    for value in (0, 100, 200):
+        y = 606 - round(114 * value / 200)
+        draw.line((left + 2, y, right - 2, y), fill=EDGE)
+        label(draw, str(value), left - 10, y, 17, MUTED, anchor="rm")
+    draw.line([(x, y) for x, y, _ in streak_points], fill=PLAYER_COLORS[3], width=4)
+    for x, y, value in streak_points:
+        diamond(draw, x, y, 7, PLAYER_COLORS[3])
+        label(draw, str(value), x, y + 14 if value > 160 else y - 27, 18, INK, bold=True, anchor="mt")
+    label(draw, "Total misses use a zoomed scale. Streaks measure the single longest slowdown.", 47, 651, 18, MUTED)
     image.save(MEDIA / "cadence.png", optimize=True)
 
 
@@ -231,9 +244,11 @@ if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
     with (ROOT / "docs" / "frame-timing.csv").open(newline="") as data:
         timing = list(csv.DictReader(data))
+    with (ROOT / "docs" / "frame-streak.csv").open(newline="") as data:
+        streaks = {row["version"]: int(row["longest_streak"]) for row in csv.DictReader(data)}
     version = timing[-1]["version"]
     hero(version)
     timeline(version)
-    cadence(timing)
+    cadence(timing, streaks)
     engine()
     projectile_flow()

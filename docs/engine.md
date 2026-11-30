@@ -23,3 +23,7 @@ The performance benchmark enters each of the 32 levels in three forms and runs t
 ## Physical verification
 
 The 192-scene comparison uses NTSC emulation. Record cold boot, reset and Four Score inputs on a stock console, and check the exact build fingerprint before reporting hardware behavior. [Hardware checklist](../HARDWARE.md)
+
+## V56 and V57
+
+Enemy preparation now computes screen-relative coordinates and exact visibility together. The collision rectangle setup reuses the visibility bits. Both player pairs share a gravity and integer projectile movement routine. The extra pair keeps a single PRG window open across its last draw pass, input and star updates, and state exchange.

@@ -1,5 +1,17 @@
 # Changelog
 
+## V57
+
+- Group the second pair’s drawing, player service, and context exchange in one bank mapping.
+- Reuse the existing visibility mask when preparing enemy collision rectangles.
+- Record 1,814 missed updates, with 46 of 192 scenarios improving over V55.
+
+## V56
+
+- Fuse enemy-relative geometry and clipping and speed up player edge calculations.
+- Share fixed projectile movement across both player pairs.
+- Record 1,861 missed updates with matching player trajectories and workloads.
+
 ## V55
 
 - Keep coin digits and the Four Score pause edges in physical player storage.

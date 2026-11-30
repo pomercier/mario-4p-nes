@@ -10,16 +10,16 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V55** |
-| SHA-256 | `1299ffb4bd6a399b78335a89aeb552100c3e2a0c40bee8142c80a1dcace9770b` |
+| Reference build | **V57** |
+| SHA-256 | `b0688a064f38ef654dab0868d398cccbb060161372f6d4f4ad4888057ecde5b5` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **81%** |
-| Next | Profile sustained stalls in 5-4 and other crowded scenes |
+| Estimated project completion | **82%** |
+| Next | Reduce pair-state exchange and terrain costs in 5-4 and 8-1 |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V55 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V57 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -29,11 +29,11 @@ Resident collision rectangles keep player identities stable across pair swaps. E
 
 ![Animated diagram of each owner’s two fireball slots and the four stages of a projectile update.](docs/media/projectile-flow.gif)
 
-Toad and Peach’s fireball motion now runs directly against their cartridge RAM. Enemy overlap checks stay there until contact calls for the shared native hit reaction.
+Both pairs share a fixed-gravity movement core. Toad and Peach update their projectiles directly in cartridge RAM and call the shared native enemy reaction on contact.
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V55](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V57](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -49,12 +49,14 @@ Toad and Peach’s fireball motion now runs directly against their cartridge RAM
 | V51–V52 | Faster water and projectile dispatch, a faithful solo attract camera, and the recovered 1-Up cue. |
 | V53–V54 | Resident projectile updates, smaller bubble-mask paths, and batched firebar geometry. |
 | V55 | Resident coin digits and controller edges, shorter enemy passes, and streamed custom sprite rows. |
+| V56 | Fused enemy coordinates and clipping, faster player edges, and a shared projectile movement core. |
+| V57 | Grouped second-pair drawing and state exchange, and reuse of enemy visibility in collision setup. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 2,053 in V55.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,814 in V57, with the longest streak falling from 186 in V48 to 55 in V57.](docs/media/cadence.png)
 
-V55 misses **2,053 updates**, down **11.7%** from the repeated V54 count of 2,324. All 192 cases match actor trajectories and measured object workloads. Fifty-two cases improve. A separate 48-case run with staggered controller inputs preserves recorded enemy and projectile states and lowers misses from **1,024 to 909**. Both builds measure through the end of each final update. The previous V54 result was 2,323 before this change. [Chart data](docs/frame-timing.csv)
+V57 misses **1,814 updates**, down **11.6%** from V55. All 192 cases match actor trajectories and measured object workloads. Forty-six cases improve. In a separate 48-case run with staggered controls, actor, enemy and projectile traces match and misses fall from **909 to 848**. The longest streak remains 55 in 5-4. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
 ## Known limitations
 
