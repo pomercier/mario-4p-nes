@@ -1,6 +1,6 @@
 # Hardware and roadmap
 
-V57 targets an NTSC NES, Four Score, and mapper 26 (VRC6b), with 64 KiB PRG and 256 KiB CHR. The current results come from NTSC emulation with the stock clock and hardware sprite limit enabled. The 192 cases cover 32 levels, three forms and two input patterns. They measure matched workloads. The separate four-controller replay clears 1-1 through 2-1 and reaches 2-2.
+V58 targets an NTSC NES, Four Score, and mapper 26 (VRC6b), with 64 KiB PRG and 256 KiB CHR. The current results come from NTSC emulation with the stock clock and hardware sprite limit enabled. The 192 cases cover 32 levels, three forms and two input patterns. They measure matched workloads. The separate four-controller replay clears 1-1 through 2-1 and reaches 2-2.
 
 1. Reduce the longest missed-update streak, currently 55 updates in 5-4. Profile pair-state exchange and terrain in 5-4 and 8-1. The next research targets are 1,500 total misses, 35 affected scenes and a streak of 30 with matching trajectories and workloads.
 2. Cover concurrent pickups, audio queues and area transitions across both actor pairs. Continue the natural controller replay from 2-2.

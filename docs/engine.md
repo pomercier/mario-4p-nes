@@ -27,3 +27,7 @@ The 192-scene comparison uses NTSC emulation. Record cold boot, reset and Four S
 ## V56 and V57
 
 Enemy preparation now computes screen-relative coordinates and exact visibility together. The collision rectangle setup reuses the visibility bits. Both player pairs share a gravity and integer projectile movement routine. The extra pair keeps a single PRG window open across its last draw pass, input and star updates, and state exchange.
+
+## V58
+
+The 100-coin tally stays at its physical address. Coin collection updates that owner’s counter directly, and the original life and sound queue still run on rollover.

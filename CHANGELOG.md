@@ -1,5 +1,11 @@
 # Changelog
 
+## V58
+
+- Keep each player’s 100-coin life tally in physical storage.
+- Verify the tally, HUD, extra life and queued 1-Up cue for each player.
+- Record 1,776 missed updates in the 192-scene comparison.
+
 ## V57
 
 - Group the second pair’s drawing, player service, and context exchange in one bank mapping.
