@@ -10,8 +10,8 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V59** |
-| SHA-256 | `6f8a96d62faa0a209476ac1175d3eb7f52ab2633c6826e2a3ac800d99027d20e` |
+| Reference build | **V60** |
+| SHA-256 | `1e77a44651d7ef77e02b66fa416f5382d09c8a20f1641f1ce5b248b58954c732` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
 | Estimated project completion | **84%** |
@@ -19,7 +19,7 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V59 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V60 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -33,7 +33,7 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V59](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V60](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -53,12 +53,13 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 | V57 | Grouped second-pair drawing and state exchange, and reuse of enemy visibility in collision setup. |
 | V58 | Resident 100-coin life tallies for all four players. |
 | V59 | Direct player poses, shared firebar geometry and contact dispatch, expanded terrain handling, and resident shot allocation. |
+| V60 | Signed firebar coordinates and a shared final position for bubble motion and rendering. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,456 in V59, with the longest streak falling from 186 in V48 to 51 in V59.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,438 in V60. The longest streak falls from 186 in V48 to 48 in V60.](docs/media/cadence.png)
 
-V59 misses **1,456 updates**, down **18.0%** from V58 and **67.1%** from the historical V41 result. Actor trajectories and workload match across all 192 scenes. Fifty scenes improve, and the number with no misses increases from 133 to 141. The separate 48-scene run preserves actor, enemy and projectile traces and reduces misses from **834 to 719**. The longest streak falls from 55 to 51 in 5-4. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
+V60 misses **1,438 updates**, down **19.0%** from V58 and **67.5%** from the historical V41 result. Actor trajectories and workload match across all 192 scenes. There are 141 scenes with zero misses. The separate 48-scene run preserves actor, enemy and projectile traces and reduces misses from **834 to 709**. The streak in 5-4 drops from 55 to 47, and the longest remaining streak is 48 in 8-1. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
 ## Known limitations
 

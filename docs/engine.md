@@ -35,3 +35,7 @@ The 100-coin tally stays at its physical address. Coin collection updates that o
 ## V59
 
 The full-pose renderer writes the same OAM records directly. Firebar amplitude tables replace repeated coordinate folding, and the emitter keeps its bank mapped across all segments. An ordinary castle-floor contact can complete inside the terrain worker. Projectile allocation and ordinary firebar injuries use the extra pair’s physical storage.
+
+## V60
+
+Firebar tables store the signed coordinates for each phase. The bubble update passes the final Y position directly to clipping and drawing. Each path reproduces its V59 runtime state and sprite data in 4,096 cases.

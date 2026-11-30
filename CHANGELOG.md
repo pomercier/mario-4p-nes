@@ -1,5 +1,10 @@
 # Changelog
 
+## V60
+
+- Precompute signed coordinates for firebars and reuse the final position when drawing bubbles.
+- Record 1,438 misses and a longest streak of 48 across 192 matched scenes. Eight scenes improve from V59 and 184 retain the same count.
+
 ## V59
 
 - Emit full player poses directly and keep the existing partial-pose path.
