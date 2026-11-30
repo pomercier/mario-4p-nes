@@ -39,3 +39,7 @@ The full-pose renderer writes the same OAM records directly. Firebar amplitude t
 ## V60
 
 Firebar tables store the signed coordinates for each phase. The bubble update passes the final Y position directly to clipping and drawing. Each path reproduces its V59 runtime state and sprite data in 4,096 cases.
+
+## V61 and V62
+
+Enemy clipping derives from a single camera-relative position. Enemies with ordinary visible positions skip the retirement margin calculation. The sprite worker prepares shared coordinates before emitting tiles. Spring countdowns, launch impulses and horizontal subpixels stay with the physical player. Player motion selects the appropriate storage at its two native entries.

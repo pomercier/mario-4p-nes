@@ -1,5 +1,16 @@
 # Changelog
 
+## V62
+
+- Keep horizontal subpixels with the physical player and select their storage directly in player movement.
+- Record 1,210 misses and a longest streak of 47 across 192 matched scenes.
+
+## V61
+
+- Share relative enemy geometry and batch enemy sprite writes.
+- Keep spring launch impulses and countdowns resident and simplify horizontal movement.
+- Record 1,230 misses across 192 matched scenes.
+
 ## V60
 
 - Precompute signed coordinates for firebars and reuse the final position when drawing bubbles.
