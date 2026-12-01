@@ -53,3 +53,8 @@ Player and bubble clipping reuse camera-relative positions. The terrain worker c
 ## V64
 
 Vertical position fractions stay at the physical player addresses. Player-only gravity, swimming, and jump reset select the appropriate fraction. Enemies and platforms retain the common native movement entry. The second pair uses the native renderer through a dedicated gameplay entry, with the existing palette, level-finish, and post-draw services available on their corresponding paths.
+
+
+## V65
+
+The common post-draw path for Toad and Peach batches the two players' input and palette writes. Stars and unusual vertical pages keep the native routine. The resident projectile scan uses generated code for the five fixed enemy slots. Each test reads live state in descending order, and contact still enters the original impact routine.

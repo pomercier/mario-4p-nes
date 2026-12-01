@@ -1,5 +1,11 @@
 # Changelog
 
+## V65
+
+- Batch the two ordinary second-pair input and palette updates and keep the native service for star and unusual vertical states.
+- Generate a descending resident projectile scan with fixed native enemy slots and the existing collision and impact code.
+- Record 1,034 missed updates across 192 matched scenes and reduce the longest streak in 5-4 from 43 to 31.
+
 ## V64
 
 - Keep the vertical position fractions in physical player storage. Player gravity, swimming, and jump reset use the appropriate fraction.
