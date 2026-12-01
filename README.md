@@ -10,23 +10,25 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V67** |
+| Frozen local release | **V66** (999 misses on 192 scenes; **V67** checkpoint at 949 misses, `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49`) |
+| Clean benchmark reference | **Wave 1D** · `5ce02035c1aa6ebb0228bc02d07d307a99bf8bc42069f442cd5bb1b37fb29a65` (173 misses, 0 regressions vs V66, 7/7 solo match) |
+| Experimental prototype | **Wave 2B** (not a frozen stable V68 release) · `4722af7cc5c51067f72d26ab4ad6b2a8e40163c1c76ab9fb26949f0e8bac0565` (89 misses, 8 local regressions vs Wave 1D) |
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
-| SHA-256 | `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
-| Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **89%** |
-| Next | Accelerate player rendering, enemy contact checks, and reduce pair-context switching |
+| Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
+| Active work (**Wave 2C**) | Eliminate platform, low-ceiling, and false-victory fallbacks, fix boot WRAM copy timing, and move toward zero `SwapPairs` and zero missed updates |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V67 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V67 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. All benchmark measurements are emulator-verified on stock NTSC timings in FCEUX; real physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open / pending. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
 ![Four Score input feeds the CPU, player contexts and world collisions. Actor results feed graphics and frame output.](docs/media/engine.png)
 
 Resident collision rectangles keep player identities stable across pair swaps. Each pass reuses the original collision and movement routines where possible. The graphics path selects CHR banks and prepares OAM for the PPU. Award and hazard events feed the APU queues.
+
+WRAM-resident unified player rendering (`wram-fast-draw`), WRAM-resident geometry/terrain (`wram-fast-terrain`), and the experimental **WRAM-resident Pair-B 4-player engine** execute Toad and Peach natively at their physical addresses for physics, terrain, projectiles/bubbles, enemy pre-filtering, rendering, and post-draw services. This substantially reduces `SwapPairs` context swapping in normal gameplay, moving from a 2-player engine run twice via full-state swapping toward a true resident 4-player NES engine on stock NTSC hardware.
 
 ![Animated diagram of each owner’s two fireball slots and the four stages of a projectile update.](docs/media/projectile-flow.gif)
 
@@ -62,12 +64,22 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 | V65 | Batched second-pair input and palette service, with a generated descending projectile collision scan. |
 | V66 | Shared projectile clipping, direct bubble sprite writes, and generated firebar amplitude lookups. |
 | V67 | Grouped native projectile pass in one PRG bank, faster nonwrapped box overlap, and streamlined enemy contact entry. |
+| Wave 1BC | Intermediate WRAM-resident unified player rendering (`--wram-fast-draw`): 368 misses on 192 scenes, 186 misses on 48-scene staggered world. |
+| Wave 1D | Clean benchmark reference (`wram-fast-draw` + `wram-fast-terrain`): 173 misses on 192 scenes (0 regressions vs V66, max streak 9), 136 on 48-scene staggered world, 7/7 solo parity. |
+| Wave 2B | Experimental WRAM-resident Pair-B engine prototype: 89 misses on 192 scenes, 28 on 48-scene staggered world; 8 local regressions vs Wave 1D under active resolution in Wave 2C. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 949 in V67. The longest streak falls from 186 in V48 to 29 in V67.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 173 in Wave 1D (clean reference) and 89 in Wave 2B (experimental prototype). The longest streak falls from 186 in V48 to 9 in Wave 1D and 11 in Wave 2B.](docs/media/cadence.png)
 
-V67 misses **949 updates**, down **5.0%** from V66 and **78.6%** from V41. All 192 scenes reproduce actor trajectories and workloads. Twenty improve, zero regress, and 147 meet every deadline. Three separate 48-scene runs also reproduce enemy and projectile traces. Their misses fall from **495 to 469**, **63 to 56**, and **299 to 286**. The streak in 8-1 falls from **23 to 19**, and 5-4 falls from **31 to 29**. The maximum is **29** in the main set and **67** in the staggered-input sets. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
+All timing results below are emulator-verified on stock NTSC timings in FCEUX (no overclock, no frameskip, stock 8-sprite scanline limit):
+
+- **Frozen / versioned baselines**: V66 misses **999 updates** (495 on the 48-scene staggered world); V67 misses **949 updates**.
+- **Wave 1BC (`--wram-fast-draw` intermediate checkpoint)**: **368 misses** on 192 scenes and **186 misses** on the 48-scene staggered world.
+- **Wave 1D (latest clean main-benchmark reference)**: **173 misses** (-82.7% vs V66, -96.1% vs V41), with **175/192** scenes at 0 misses, max consecutive streak **9**, mean **17,578.20 cy**, P95 **24,732 cy**, P99 **28,116 cy**, max **35,599 cy**, and **0 regressions** vs V66; **136 misses** on the 48-scene staggered world (down from 495 in V66); **7/7** solo sequences matching the original reference (`ready_after_start=160`).
+- **Wave 2B (latest measured experimental prototype, not a frozen stable V68 release)**: **89 misses** (-98.0% vs V41's 4,426; -91.1% vs V66's 999; -48.6% vs Wave 1D's 173), with **175/192** scenes at 0 misses across 48,248 logical updates, max streak **11**, mean **15,158.56 cy** (-4,527.74 cy vs V66, -2,419.64 cy vs Wave 1D), median **14,370 cy**, P95 **22,412 cy**, P99 **26,455 cy**, max **40,319 cy**, and 0 trajectory/load divergences. On the 48-scene staggered world, misses drop to **28** (-94.3% vs 495 in V66), with **43/48** scenes at 0 misses, 0 regressions vs V66, and 48/48 world-state identical.
+
+[Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
 ## Original input and historical updates
 
@@ -75,8 +87,8 @@ The V67 cumulative patch targets the 40,976-byte Super Mario Bros. (World) image
 
 ## Known limitations
 
-Crowded water and castle scenes can still exceed the frame budget. Hardware sprite contention can still cause flicker. Seven solo replays match the original across the measured fields, including the attract camera. The simultaneous 1-Up and death cue has been verified in emulation. Other audio combinations remain open. [Hardware and roadmap](HARDWARE.md)
+**Wave 2B is an experimental prototype, not a frozen stable V68 release**: it still exhibits **8 local regressions** relative to Wave 1D (3 relative to V66), mostly in **7-4** (46/89 remaining misses, driven by Pair-B platform fallbacks) plus **5-1 super**, **8-2**, **6-2 fire**, and **1-2 super**. Active **Wave 2C** work targets eliminating platform, low-ceiling, and false-victory fallbacks, fixing boot WRAM copy timing, and removing remaining `SwapPairs` overhead. Hardware 8-sprite scanline contention can still cause flicker, unverified simultaneous audio edge combinations remain open, and **real physical NTSC NES hardware validation remains pending** (all current checks are emulator-verified in FCEUX). [Hardware and roadmap](HARDWARE.md)
 
 ## Build status
 
-V67 is the locally verified checkpoint. Its fingerprint appears above. The development checkout builds it with `python tools/build_rom.py --v67` using local inputs and a 6502 assembler. The public V65 update remains available from V63. The cumulative V67 patch stays local while the supplied patch’s redistribution terms are reviewed. [Rights and acknowledgements](LEGAL.md)
+**V66** is the latest frozen local release (with **V67** as the latest versioned checkpoint), **Wave 1D** (`5ce02035c1aa6ebb0228bc02d07d307a99bf8bc42069f442cd5bb1b37fb29a65`) is the latest clean main-benchmark reference, and **Wave 2B** (`4722af7cc5c51067f72d26ab4ad6b2a8e40163c1c76ab9fb26949f0e8bac0565`) is the latest measured experimental prototype while **Wave 2C** is in progress. All builds and patches stay local while the supplied base patch’s redistribution terms are reviewed; the public V65 incremental update remains available from V63. [Rights and acknowledgements](LEGAL.md)

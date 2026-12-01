@@ -66,3 +66,11 @@ The native Mario and Luigi flight pass shares the clipping tables with the resid
 ## V67 grouped native shots and contact checks
 
 Mario and Luigi's projectile and bubble dispatch now executes in one mapped bank using an unrolled descending enemy-slot scan, switching back to the shared world bank only on an actual hit. The shared bounding-box overlap routine handles ordinary nonwrapped bounds before the wrapped branches, and the enemy-contact entry inlines the player visibility check while preserving native register and flag contracts.
+
+## WRAM-resident architecture (Wave 1BC – Wave 2C)
+
+Subsequent WRAM-resident engine waves move beyond per-subroutine bank optimizations toward a true resident 4-player NES engine on stock NTSC hardware (Four Score, VRC6b mapper 26, stock clock, no frameskip, 8-sprite scanline limit):
+
+- **Wave 1BC (`--wram-fast-draw`) and Wave 1D (`wram-fast-terrain`)**: Place unified player rendering and geometry/terrain classification in cartridge WRAM. Wave 1D is the latest clean main-benchmark reference with **173 misses** on 192 scenes (0 regressions vs V66, max streak 9, mean 17,578.20 cy, P95 24,732 cy, P99 28,116 cy, max 35,599 cy), **136 misses** on the 48-scene staggered world, and **7/7** solo sequence parity (`ready_after_start=160`).
+- **Wave 2B (experimental prototype, not a frozen V68 release)**: Adds a **WRAM-resident Pair-B engine** executing Toad and Peach natively at their physical addresses for physics, terrain, projectiles/bubbles, enemy pre-filtering, rendering, and post-draw services. This substantially reduces `SwapPairs` context swapping in normal gameplay, cutting 192-scene misses to **89** (mean 15,158.56 cy, median 14,370 cy, P95 22,412 cy, P99 26,455 cy, max 40,319 cy, max streak 11) and 48-scene staggered misses to **28** (43/48 scenes at 0 misses, 48/48 world-state identical). However, 8 local regressions vs Wave 1D remain (3 vs V66), concentrated in 7-4 (46/89 remaining misses from Pair-B platform fallbacks) plus 5-1 super, 8-2, 6-2 fire, and 1-2 super.
+- **Wave 2C (in progress)**: Targets the remaining platform, low-ceiling, and false-victory fallbacks, boot WRAM copy timing, and further `SwapPairs` removal toward zero missed updates. Physical hardware validation on a real NTSC NES remains open / pending; all benchmark timings are emulator-verified in FCEUX.

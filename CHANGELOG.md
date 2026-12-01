@@ -1,5 +1,26 @@
 # Changelog
 
+## Wave 2C (in progress)
+
+- Eliminate remaining Pair-B platform, low-ceiling, and false-victory fallbacks, fix boot WRAM copy timing, and continue reducing `SwapPairs` context swapping toward zero missed updates.
+
+## Wave 2B (experimental prototype)
+
+- Introduce an experimental WRAM-resident Pair-B 4-player engine executing Toad and Peach natively at their physical addresses for physics, terrain, projectiles/bubbles, enemy pre-filtering, rendering, and post-draw services, substantially reducing `SwapPairs` swapping in normal gameplay.
+- Record **89 missed updates** across the 192-scene NTSC main benchmark (-98.0% vs V41's 4,426; -91.1% vs V66's 999; -48.6% vs Wave 1D's 173), with 175/192 scenes at 0 misses, 48,248 logical updates, max streak **11**, mean **15,158.56 cy** (-4,527.74 cy vs V66, -2,419.64 cy vs Wave 1D), median **14,370 cy**, P95 **22,412 cy**, P99 **26,455 cy**, max **40,319 cy**, and 0 trajectory/load divergences.
+- Record **28 missed updates** on the 48-scene staggered world benchmark (-94.3% vs 495 in V66), with 43/48 scenes at 0 misses, 0 regressions vs V66, and 48/48 world-state identical.
+- **Prototype caveat (not a frozen stable V68 release):** Wave 2B still shows 8 local regressions relative to Wave 1D (3 relative to V66), mostly in 7-4 (46/89 remaining misses, driven by Pair-B platform fallbacks) plus 5-1 super, 8-2, 6-2 fire, and 1-2 super.
+
+## Wave 1D (clean benchmark reference)
+
+- Combine WRAM-resident unified player rendering (`wram-fast-draw`) and WRAM-resident geometry/terrain (`wram-fast-terrain`).
+- Record **173 missed updates** across 192 matched NTSC scenes (-82.7% vs V66, -96.1% vs V41), with 175/192 scenes at 0 misses, max consecutive streak **9**, mean **17,578.20 cy**, P95 **24,732 cy**, P99 **28,116 cy**, max **35,599 cy**, and **0 regressions vs V66**.
+- Reduce the 48-scene staggered world benchmark to **136 misses** (down from 495 in V66) and preserve **7/7** solo fidelity matching the original reference (`ready_after_start=160`).
+
+## Wave 1BC (intermediate checkpoint)
+
+- Enable WRAM-resident unified player rendering (`--wram-fast-draw`), cutting missed updates to **368** on 192 scenes and **186** on the 48-scene staggered world benchmark.
+
 ## V67
 
 - Run both native Mario and Luigi projectile owners and their unrolled descending enemy scan inside one mapped PRG bank.
