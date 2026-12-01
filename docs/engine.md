@@ -62,3 +62,7 @@ The common post-draw path for Toad and Peach batches the two players' input and 
 ## V66 projectile and hazard updates
 
 The native Mario and Luigi flight pass shares the clipping tables with the resident Toad and Peach pass. Each rectangle used by enemy collision is prepared on that collision update. Bubble rendering writes directly through the existing allocator. The firebar tables use fixed entries for each segment radius, preserving draw and contact order.
+
+## V67 grouped native shots and contact checks
+
+Mario and Luigi's projectile and bubble dispatch now executes in one mapped bank using an unrolled descending enemy-slot scan, switching back to the shared world bank only on an actual hit. The shared bounding-box overlap routine handles ordinary nonwrapped bounds before the wrapped branches, and the enemy-contact entry inlines the player visibility check while preserving native register and flag contracts.

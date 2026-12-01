@@ -1,5 +1,12 @@
 # Changelog
 
+## V67
+
+- Run both native Mario and Luigi projectile owners and their unrolled descending enemy scan inside one mapped PRG bank.
+- Resolve ordinary nonwrapped bounding-box overlap checks before the native wrap-around cases, preserving return registers and carry across 41,472 verified combinations.
+- Tail-call the player visibility check directly from the native enemy contact entry, preserving all 4,608 tested collision responses.
+- Record 949 missed updates across 192 matched scenes (down 50 from V66, with 20 scenes improved and zero regressions). The longest streak falls from 31 to 29, and the 8-1 main-set streak falls from 23 to 19.
+
 ## V66
 
 - Share the camera and clipping tables across both projectile implementations. Mario and Luigi prepare their rectangles on the collision update while preserving native movement, terrain contacts, and impact order.
