@@ -48,3 +48,8 @@ Enemy clipping derives from a single camera-relative position. Enemies with ordi
 ## V63
 
 Player and bubble clipping reuse camera-relative positions. The terrain worker classifies a shared contact tile once when both foot samples agree. A firebar prepares its player contact geometry once and still checks each segment in order. The extra pair prepares projectile rectangles on the same update phase as the native enemy collision pass. Movement, bounce, drawing, and hit reactions retain their existing order.
+
+
+## V64
+
+Vertical position fractions stay at the physical player addresses. Player-only gravity, swimming, and jump reset select the appropriate fraction. Enemies and platforms retain the common native movement entry. The second pair uses the native renderer through a dedicated gameplay entry, with the existing palette, level-finish, and post-draw services available on their corresponding paths.

@@ -10,16 +10,17 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Reference build | **V63** |
-| SHA-256 | `7663cb50082de90b96fd465eb1a45b1ac7ef38033c84157fa1c55da9cf8a66a2` |
+| Reference build | **V64** |
+| First public release | [V63 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v63) · Requires the exact local V62 build |
+| SHA-256 | `5d9d0d6f37b81cda96e2013a936eeb0d0e12e84457cae7adf1e69cc58cfd76ff` |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR |
-| Estimated project completion | **87%** |
+| Estimated project completion | **88%** |
 | Next | Reduce sustained overruns in 5-4, 7-2, and 8-1 |
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V63 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V64 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. Physical confirmation on a stock NTSC NES, Four Score, and a compatible cartridge is pending. Tests use the stock clock and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -33,7 +34,7 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 
 ## Development timeline
 
-![Six arcade-style checkpoints showing the engine's evolution from V12 through V63](docs/media/timeline.png)
+![Six arcade-style checkpoints showing the engine's evolution from V12 through V64](docs/media/timeline.png)
 
 | Versions | Milestone |
 | --- | --- |
@@ -57,12 +58,13 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 | V61 | Shared enemy geometry, batched sprite writes, and physical spring countdowns and impulses. |
 | V62 | Physical player horizontal subpixels with separate native player movement dispatch. |
 | V63 | Shared clipping and firebar geometry, cheaper terrain classification, and collision-phase projectile updates. |
+| V64 | Physical player vertical subpixels and a direct second-pair gameplay draw entry. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,142 in V63. The longest streak falls from 186 in V48 to 43 in V63.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 1,076 in V64. The longest streak falls from 186 in V48 to 43 in V64.](docs/media/cadence.png)
 
-V63 misses **1,142 updates**, down **5.6%** from V62 and **74.2%** from V41. All 192 scenes reproduce actor trajectories and workload. Eighteen improve, and 146 meet every deadline. Three separate 48-scene runs also reproduce enemy and projectile traces. Their misses fall from **608 to 564**, **81 to 76**, and **335 to 326**. The longest streak is **43** in 5-4, and 8-1 falls from **47 to 34**. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
+V64 misses **1,076 updates**, down **5.8%** from V63 and **75.7%** from V41. All 192 scenes reproduce actor trajectories and workload. Thirty-one improve, and 146 meet every deadline. Three separate 48-scene runs also reproduce enemy and projectile traces. Their misses fall from **564 to 534**, **76 to 72**, and **326 to 313**. The longest streak is **43** in 5-4. The streaks in 7-2 and 8-1 are **41** and **34**. [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
 ## Known limitations
 

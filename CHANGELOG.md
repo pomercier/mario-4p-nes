@@ -1,5 +1,11 @@
 # Changelog
 
+## V64
+
+- Keep the vertical position fractions in physical player storage. Player gravity, swimming, and jump reset use the appropriate fraction.
+- Draw the second pair through a gameplay entry that shares the native renderer and preserves finish transitions and the post-draw service.
+- Record 1,076 missed updates in 192 matched scenes. The maximum streak is 43.
+
 ## V63
 
 - Reuse camera-relative coordinates in player and bubble clipping, and classify an identical floor tile once.
