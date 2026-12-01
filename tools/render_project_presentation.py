@@ -157,13 +157,13 @@ def cadence(rows, streaks):
         for i, v in enumerate(values)
     ]
     draw.line(points, fill=SKY, width=4)
-    value_size = min(18, max(14, int((right - left) / (3.5 * len(rows)))))
+    value_size = min(18, max(12, int((right - left) / (3.5 * len(rows)))))
     for i, ((x, y), row, value) in enumerate(zip(points, rows, values)):
         color = GOLD if i == len(rows) - 1 else SKY
         diamond(draw, x, y, 8, color)
         label(draw, f"{value:,}", x, y - 31, value_size, INK, bold=True, anchor="mt")
-        label(draw, row["version"], x, 375, 22, color, bold=True, anchor="mt")
-    label(draw, "LONGEST CONSECUTIVE STREAK", 47, 428, 23, GOLD, bold=True)
+        label(draw, row["version"], x, 375, 20, color, bold=True, anchor="mt")
+    label(draw, "LONGEST STREAK IN THE MAIN SET", 47, 428, 23, GOLD, bold=True)
     label(draw, "Measured versions", 1135, 432, 17, MUTED, anchor="rt")
     panel(draw, (left, 469, right, 624))
     streak_points = [(x, 606 - round(114 * streaks[row["version"]] / 200), streaks[row["version"]])

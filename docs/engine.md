@@ -58,3 +58,7 @@ Vertical position fractions stay at the physical player addresses. Player-only g
 ## V65
 
 The common post-draw path for Toad and Peach batches the two players' input and palette writes. Stars and unusual vertical pages keep the native routine. The resident projectile scan uses generated code for the five fixed enemy slots. Each test reads live state in descending order, and contact still enters the original impact routine.
+
+## V66 projectile and hazard updates
+
+The native Mario and Luigi flight pass shares the clipping tables with the resident Toad and Peach pass. Each rectangle used by enemy collision is prepared on that collision update. Bubble rendering writes directly through the existing allocator. The firebar tables use fixed entries for each segment radius, preserving draw and contact order.

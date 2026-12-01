@@ -1,5 +1,12 @@
 # Changelog
 
+## V66
+
+- Share the camera and clipping tables across both projectile implementations. Mario and Luigi prepare their rectangles on the collision update while preserving native movement, terrain contacts, and impact order.
+- Write ordinary bubble sprite data directly from the existing slot pass, using the native allocator.
+- Generate fixed amplitude lookups for each firebar radius, preserving segment order and contact handling.
+- Record 999 missed updates across 192 matched scenes. The longest streak falls from 41 to 31, and the 7-2 streak falls from 41 to 19.
+
 ## V65
 
 - Batch the two ordinary second-pair input and palette updates and keep the native service for star and unusual vertical states.
