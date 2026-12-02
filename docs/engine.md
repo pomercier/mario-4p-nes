@@ -2,7 +2,7 @@
 
 ## Player ownership
 
-Four Score serial input feeds four logical controllers. Two pairs run through the shared world in a fixed order. A player's form, life and score belong to the controller that earned them. Persistent collision rectangles stay in player-owned storage. Pair switching adapts the remaining state to routines shared by the four characters.
+Four Score serial input feeds four physical player contexts. Form, lives, score and persistent collision rectangles stay with their owners. Wave 4D holds more movement, terrain, drawing and contact work in resident routines as the four players interact with one shared world. Some native adapters still exchange state in exceptional paths. A complete inventory of those paths remains open.
 
 ## Resident coin digits
 

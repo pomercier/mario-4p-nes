@@ -1,10 +1,19 @@
 # Hardware and roadmap
 
-The project targets an NTSC NES, Four Score, and mapper 26 (VRC6b), with 64 KiB PRG and 256 KiB CHR, using the stock clock, no overclock, no frameskip, and the hardware eight-sprites-per-scanline limit enabled. All current timing results are emulator-validated only on stock-clock NTSC timings in FCEUX across the 192-scene matched workload suite (32 levels, three forms, two input patterns) and three 48-scene staggered suites (world, holdout, unseen; 336 scenes total). The **V67** frozen stable milestone records **949 misses** on 192 main scenes (prior frozen **V66** baseline: 999 main / 495 world / 299 holdout / 63 unseen = 1,856 across 336). On the full 192-scene benchmark, **Wave 2D** is the latest experimental milestone at **35 misses** (180/192 zero-miss, max streak 3, 2,465 instrumented `SwapPairs` calls, 27 misses on 48 world staggered). The latest verified experimental prototype, **Wave 3D-A**, has been measured on the **66 targeted residual scenes** (the 11 non-zero Wave 2D stages) plus the three 48-scene staggered suites (210 scenes total — not yet full 192-scene confirmed), reaching **23 total misses** (10 residual, 9 world, 4 holdout, **0 unseen**), 7/7 solo parity, and −83.3% `SwapPairs` calls vs Wave 3C2 on the heaviest residual stages (293 → 49).
+The project targets a stock NTSC NES, Four Score and VRC6b (mapper 26), with 64 KiB PRG and 256 KiB CHR. Benchmarks use the stock clock, zero frameskip and the eight-sprites-per-scanline limit in FCEUX. Physical validation remains open.
 
-1. **Eliminate the last 23 misses**: Resolve the remaining 12 pure-CPU firebar/projectile/enemy frames and ~11 remaining swap fallbacks in the 210-scene Wave 3D-A suite, pushing toward zero avoidable `SwapPairs` calls and a pair-free 4P architecture.
-2. **Release Candidate 1.0 confirmation & architectural consolidation**: Run full 192-scene main and full 336-scene (192 main + 48 world + 48 holdout + 48 unseen) confirmation, maintain 7/7 solo parity vs `smb.nes`, and consolidate the native resident 4P engine architecture (WRAM drawing/terrain, resident Toad/Peach physics/projectiles/enemy pre-filter, unified Bank-1 Mario/Luigi physics, inline walking Goomba, Bank-2/3 cold terrain/clip handlers).
-3. **Full 32-level continuous replay coverage & edge cases**: Extend natural four-controller continuous replay across all 32 levels (beyond 2-2) and verify concurrent pickups, simultaneous audio queues, and area transitions across all four players.
-4. **Real physical NTSC NES hardware validation (open / pending — emulator-validated only so far)**: Compare cold boot, reset, scrolling, 8-sprite scanline contention, Four Score inputs, and audio on a stock NTSC console with a compatible VRC6b (mapper 26) cartridge. Run 2-2 and 7-2 with four shooting players, 4-1 with Lakitu and Spiny, and 5-4 with firebars; verify the four coin counters, 100-coin 1-Up awards, and concurrent 1-Up/death cues.
+| Matched NTSC suite | Scenes | V66 missed updates | Wave 4D missed updates |
+| --- | ---: | ---: | ---: |
+| Main | 192 | 999 | 0 |
+| World | 48 | 495 | 0 |
+| Holdout | 48 | 299 | 0 |
+| Unseen | 48 | 63 | 0 |
+
+The additional reserved suite recorded zero misses with 47 of 48 valid comparisons. A 2-1 run ends eight updates early when Peach dies. Across the seven solo replays, all 16 measured fields match the original.
+
+1. Resolve the 2-1 divergence and extend detailed world-state comparison to the main benchmark. Repeat all five suites on the exact reproducible candidate.
+2. Inventory physical player state and remaining context swaps. Consolidate resident paths while preserving event order and the measured frame pacing.
+3. Validate interactions and extend four-controller traversal across the 32 levels. Check individual awards, concurrent audio, transitions and elimination paths.
+4. Test cold boot, reset, scrolling, Four Score input, eight-sprite scanline contention and audio on a stock console. Check 2-2 and 7-2 with four shooting players, 4-1 with Lakitu and Spiny, and 5-4 with firebars. Verify the four coin counters, 100-coin extra lives and concurrent extra-life/death cues.
 
 [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)

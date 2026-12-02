@@ -11,16 +11,17 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 | | |
 | --- | --- |
 | Frozen stable milestone | **V67** · `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` (949 misses on 192 main scenes; prior frozen baseline **V66** at 999 main / 1,856 across 336 scenes, `8f77126afbf47dad67d2c47b12deada941974f3dbc1417b3cd4191879e292a00`) |
-| Full 192-scene experimental milestone | **Wave 2D** · `f2b35c20c4e3fbbeb6e19a167f78a26aaba8dbba9292ebda3cce4f91d5f82746` (35 misses on 192 main scenes, 180/192 zero-miss, max streak 3; 27 misses on 48 world staggered) |
-| Latest experimental prototype (210-scene targeted + staggered) | **Wave 3D-A** · `4a5787d39bd602603b7617fc575b77b3d667fdf385904f9d34fee5f87d42c126` (10 misses on 66 targeted residual scenes + 9 world / 4 holdout / **0 unseen** on 48-scene staggered suites = **23 misses across 210 measured scenes**; 7/7 solo match; full 192/336-scene confirmation pending) |
+| Current experimental candidate | **Wave 4D** · `54d3069dadaaa75d3506c8d0114d81f7068fed4d2de8ec86d5a5725beb10edaa` · 0 missed updates in 336 matched historical scenes, down from 1,856 on V66 |
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
-| Active work | Eliminate the remaining 23 misses (12 pure-CPU firebar/projectile/enemy frames + ~11 swap fallbacks), complete full 192/336-scene Release Candidate 1.0 confirmation, consolidate toward a pair-free 4P architecture, and run physical NTSC NES hardware testing |
+| Active work | Resolve the one divergent 2-1 case in the 48-scene reserved suite, extend world-state tracing to the main suite, verify build reproducibility and gameplay coverage, then test on a stock NES |
+
+Wave 4D also recorded zero misses on the reserved suite, with **47 of 48** valid comparisons. In the remaining 2-1 scenario, Peach dies on update 282 (reference: 290). The seven solo replays match the original on the 16 measured fields. The 192-scene suite compares actor trajectories and workload counts, and the three historical staggered suites also compare detailed enemy and projectile records.
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. Two player pairs share the level, enemy and platform interactions, and transitions. The V67 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. All benchmark measurements are emulator-verified on stock NTSC timings in FCEUX; real physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open / pending. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. All four players share the level, enemies, platforms, and transitions. The V67 controller-only replay clears 1-1 through 2-1 in four-player mode and enters 2-2. All benchmark measurements are emulator-verified on stock NTSC timings in FCEUX; real physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open / pending. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
@@ -28,11 +29,11 @@ Mario, Luigi, Toad, and Peach each read their own controller and have their own 
 
 Resident collision rectangles keep player identities stable across pair swaps. Each pass reuses the original collision and movement routines where possible. The graphics path selects CHR banks and prepares OAM for the PPU. Award and hazard events feed the APU queues.
 
-The experimental Waves 1–3 migrate the engine from a 2-player core run twice via full-state swapping toward a **native resident 4-player NES engine** on stock NTSC hardware. Key architectural blocks include WRAM-resident unified player drawing (`wram-fast-draw`) and geometry/terrain (`wram-fast-terrain`), resident Toad and Peach physics, projectiles/bubbles, and enemy pre-filtering, unified Bank-1 Mario and Luigi physics, inline walking Goomba handling, and Bank-2/3 cold terrain and clip handlers. Together these cut `SwapPairs` context swaps dramatically (2,465 instrumented calls across all 192 scenes in Wave 2D, and −83.3% calls from 293 to 49 on the heaviest residual stages between Wave 3C2 and Wave 3D-A), driving toward zero avoidable swaps and a pair-free 4P architecture.
+Waves 1–4 move player state and common work into persistent physical contexts. Wave 4D extends resident movement, terrain, drawing and contact paths and calls shared reactions when required. Instrumentation has recorded a large reduction in full context swaps in earlier matched workloads. Rare adapters and partial context exchanges still require an inventory.
 
 ![Animated diagram of each owner’s two fireball slots and the four stages of a projectile update.](docs/media/projectile-flow.gif)
 
-Both pairs share a fixed-gravity movement core. Toad and Peach update their projectiles directly in cartridge RAM and call the shared native enemy reaction on contact.
+All four players share a fixed-gravity movement core. Toad and Peach update their projectiles directly in cartridge RAM and call the shared native enemy reaction on contact.
 
 ## Development timeline
 

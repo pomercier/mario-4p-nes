@@ -1,6 +1,12 @@
 # Changelog
 
-## Wave 3D-A (latest verified experimental prototype — 210-scene targeted + staggered)
+## Wave 4D (experimental)
+
+- Record 0 missed updates in 336 matched NTSC scenes (192 main, 48 world, 48 holdout, 48 unseen), down from 1,856 on V66. Detailed enemy and projectile records match in the 144 historical staggered scenes.
+- Record zero misses in the 48 reserved scenes, with 47 valid comparisons. In the remaining 2-1 scene, Peach dies eight updates earlier than on V66.
+- Match the original in all seven solo replays on the 16 measured fields. Hardware testing and full release validation remain open.
+
+## Wave 3D-A (experimental prototype — 210-scene targeted + staggered)
 
 - Advance the native resident 4-player engine (WRAM-resident drawing & terrain, resident Toad/Peach physics, projectiles, enemy pre-filter, unified Bank-1 Mario/Luigi physics, inline walking Goomba, Bank-2/3 cold terrain/clip handlers) and cut `SwapPairs` calls by **−83.3%** vs Wave 3C2 on the heaviest residual stages (`293 → 49`).
 - Record **10 missed updates** across the **66 targeted residual scenes** covering all 11 non-zero stages from Wave 2D (**61/66** zero-miss: 8-1 fire 3, 3-2 super 3, 5-4 fire 2, 3-1 fire 1, 7-2 fire 1).
@@ -13,7 +19,7 @@
 - Expand native resident 4-player engine paths with **4,096/4,096** firebar oracle equivalence and **7/7** solo fidelity (0 diffs).
 - Record **19 missed updates** on the **66 targeted residual scenes** covering all 11 remaining non-zero stages from Wave 2D, plus **13** world / **6** holdout / **0** unseen across the three 48-scene staggered suites = **38 total misses across 210 measured scenes**. Build SHA-256: `9d6946cc76887369628dac8a9d609c14d57052dd4ea20aa045cca589864b04dd`.
 
-## Wave 2D (latest full 192-scene experimental milestone)
+## Wave 2D (full 192-scene experimental milestone)
 
 - Record **35 missed updates** across the full **192-scene** NTSC main benchmark (-99.2% vs V41's 4,426; -96.5% vs V66's 999; -96.3% vs V67's 949; -79.8% vs Wave 1D's 173), with **180/192** scenes at 0 misses, mean **14,963.73 cy**, P99 **25,666 cy**, max **35,213 cy**, max streak **3**, and **2,465** instrumented `SwapPairs` calls.
 - Record **27 missed updates** on the 48-scene staggered world suite. Build SHA-256: `f2b35c20c4e3fbbeb6e19a167f78a26aaba8dbba9292ebda3cce4f91d5f82746`.
