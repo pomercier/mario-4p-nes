@@ -15,13 +15,13 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
-| Active work | Extend the continuous replay from 3-2, audit remaining context adapters, and verify V68 on stock hardware |
+| Active work | Extend the continuous replay from 3-3, audit remaining context adapters, and verify V68 on stock hardware |
 
 V68 passes all 120 spring cases and matches the original on all seven solo replays. All five benchmark suites now compare the recorded detailed world state. The reserved suite uses a separately fingerprinted V66 witness with corrected offscreen collision-box ownership. The prior Wave 4D first identified that historical edge-contact discrepancy. Two independent V68 builds match byte for byte.
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. All four players share the level, enemies, platforms, and transitions. A cold-boot V68 replay of recorded four-controller inputs clears 1-1 through 3-1 and spawns all four players in 3-2 with their starting lives. Physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. All four players share the level, enemies, platforms, and transitions. A cold-boot V68 replay of recorded four-controller inputs clears 1-1 through 3-2 and spawns all four players in 3-3 with their starting lives. Physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
