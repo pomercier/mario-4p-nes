@@ -1,5 +1,12 @@
 # Changelog
 
+## V69 (local validation candidate)
+
+- Keep the native block handler's required positions and states. Exchange vertical reaction velocity only for the block striker, reducing the partial adapter from 249 to 232 cycles.
+- Preserve zero missed updates and the recorded actor, enemy and projectile states in all 384 comparisons. The largest sampled frame falls from 29,704 to 29,670 cycles.
+- Match 49,152 Toad and Peach projectile cases, 120 springs, 21 castle axe cases and 16 coin cases. Ten continuous clears reproduce 177,885 frame-level APU writes.
+- Two independent local builds match SHA-256 `f88854ab874c952e5863c42334244cd16739c8679f2d8366add1dfb050b9cffd`. Physical NES validation remains open.
+
 ## V68 (local validation candidate)
 
 - Record zero missed updates and matching measured actor, enemy and projectile state across 384 scenes. The reserved suite uses a V66 witness with corrected physical collision-box ownership.

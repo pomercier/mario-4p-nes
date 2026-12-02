@@ -4,7 +4,7 @@
 
 Four Score serial input feeds four physical player contexts. Form, lives, score and persistent collision rectangles stay with their owners. Wave 4D holds more movement, terrain, drawing and contact work in resident routines as the four players interact with one shared world. Some native adapters still exchange state in exceptional paths. A complete inventory of those paths remains open.
 
-V68 runs the shared native spring handler in the owning players' context when an extra player has an active spring contact. The same cold compatibility path resumes the native world loop for large platforms. The five measured suites record 156 full exchanges and 34 partial block-bump exchanges across 93,945 logical updates. Of the full exchanges, 116 occur in the native terrain path, 36 in pit fallback and phase completion, two in render fallback, and two in native enemy contacts. The 13-byte block-bump adapter takes 249 cycles per call in these samples. During the continuous replay, 14 block strikes by small Toad or Peach read both players' movement states. The only observed write among the exchanged fields changes the striking player's vertical velocity. Super and fire cases remain to be traced.
+V68 runs the shared native spring handler in the owning players' context when an extra player has an active spring contact. The same cold compatibility path resumes the native world loop for large platforms. The five measured suites record 156 full exchanges and 34 partial block-bump exchanges across 93,945 logical updates. Of the full exchanges, 116 occur in the native terrain path, 36 in pit fallback and phase completion, two in render fallback, and two in native enemy contacts. V69 reduces the block adapter from 13 to 12 exchanged bytes and from 249 to 232 cycles per call. Across 29 observed strikes in small, super and fire forms, native block placement can read both players' positions and movement states. Among the exchanged fields, only the striker's vertical velocity is written.
 
 ## Resident coin digits
 
@@ -12,7 +12,7 @@ The controller reader keeps pause edges in each physical slot. The simulation st
 
 ## Resident projectiles
 
-Each player can maintain two fireballs. Mario and Luigi use the console’s internal RAM for their four slots. Toad and Peach use four cartridge-RAM slots. The second pair’s cartridge RAM holds projectile state throughout flight. Motion and enemy box scans run in a single mapped program bank, and actual hits still trigger the shared reaction and scoring code. The physical-owner V68 fixture matches V66 on 49,152 Toad and Peach projectile updates across crowded and camera-edge cases. The crowded matrix matches 2,803 enemy contacts in order.
+Each player can maintain two fireballs. Mario and Luigi use the console’s internal RAM for their four slots. Toad and Peach use four cartridge-RAM slots. The second pair’s cartridge RAM holds projectile state throughout flight. Motion and enemy box scans run in a single mapped program bank, and actual hits still trigger the shared reaction and scoring code. The physical-owner V69 fixture matches V66 on 49,152 Toad and Peach projectile updates across crowded and camera-edge cases. The crowded matrix matches 2,803 enemy contacts in order.
 
 ## Frame budget
 

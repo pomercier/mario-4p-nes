@@ -11,17 +11,17 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 | | |
 | --- | --- |
 | Historical V67 checkpoint | **V67** · `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` (949 misses on 192 main scenes; prior frozen baseline **V66** at 999 main / 1,856 across 336 scenes, `8f77126afbf47dad67d2c47b12deada941974f3dbc1417b3cd4191879e292a00`) |
-| Current local validation candidate | **V68** · `9a36dc48394b66ea37aa6b1d4800db4531d0de14e87d1d30ad3fdb6d4f0185ac` · 0 missed updates across 384 matched NTSC scenes |
+| Current local validation candidate | **V69** · `f88854ab874c952e5863c42334244cd16739c8679f2d8366add1dfb050b9cffd` · 0 missed updates across 384 matched NTSC scenes |
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
-| Active work | Extend the continuous replay from 3-3, audit remaining context adapters, and verify V68 on stock hardware |
+| Active work | Extend the continuous replay from 3-3, audit remaining context adapters, and verify V69 on stock hardware |
 
-V68 passes all 120 spring cases and matches the original on all seven solo replays. All five benchmark suites now compare the recorded detailed world state. The reserved suite uses a separately fingerprinted V66 witness with corrected offscreen collision-box ownership. The prior Wave 4D first identified that historical edge-contact discrepancy. Two independent V68 builds match byte for byte.
+V69 passes all 120 spring cases, matches the original on all seven solo replays, and reduces the largest sampled CPU frame from 29,704 to 29,670 cycles. All five benchmark suites now compare the recorded detailed world state. The reserved suite uses a separately fingerprinted V66 witness with corrected offscreen collision-box ownership. The prior Wave 4D first identified that historical edge-contact discrepancy. Two independent V69 builds match byte for byte. The frozen V68 remains reproducible with its original fingerprint.
 
 ## Gameplay and hardware
 
-Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. All four players share the level, enemies, platforms, and transitions. A cold-boot V68 replay of recorded four-controller inputs clears 1-1 through 3-2 and spawns all four players in 3-3 with their starting lives. Physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
+Mario, Luigi, Toad, and Peach each read their own controller and have their own score, life count, forms, and fireballs. All four players share the level, enemies, platforms, and transitions. A cold-boot V69 replay of recorded four-controller inputs clears 1-1 through 3-2 and spawns all four players in 3-3 with their starting lives. Physical validation on a stock NTSC NES, Four Score, and a compatible VRC6b mapper-26 cartridge remains open. Tests use the stock clock, no overclock, no frameskip, and the PPU's eight-sprites-per-scanline limit. [Hardware checklist](HARDWARE.md)
 
 ## Inside the engine
 
