@@ -10,13 +10,13 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Frozen local release | **V66** (999 misses on 192 scenes; **V67** checkpoint at 949 misses, `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49`) |
-| Clean benchmark reference | **Wave 1D** · `5ce02035c1aa6ebb0228bc02d07d307a99bf8bc42069f442cd5bb1b37fb29a65` (173 misses, 0 regressions vs V66, 7/7 solo match) |
-| Experimental prototype | **Wave 2B** (not a frozen stable V68 release) · `4722af7cc5c51067f72d26ab4ad6b2a8e40163c1c76ab9fb26949f0e8bac0565` (89 misses, 8 local regressions vs Wave 1D) |
+| Frozen stable milestone | **V67** · `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` (949 misses on 192 main scenes; prior frozen baseline **V66** at 999 main / 1,856 across 336 scenes, `8f77126afbf47dad67d2c47b12deada941974f3dbc1417b3cd4191879e292a00`) |
+| Full 192-scene experimental milestone | **Wave 2D** · `f2b35c20c4e3fbbeb6e19a167f78a26aaba8dbba9292ebda3cce4f91d5f82746` (35 misses on 192 main scenes, 180/192 zero-miss, max streak 3; 27 misses on 48 world staggered) |
+| Latest experimental prototype (210-scene targeted + staggered) | **Wave 3D-A** · `4a5787d39bd602603b7617fc575b77b3d667fdf385904f9d34fee5f87d42c126` (10 misses on 66 targeted residual scenes + 9 world / 4 holdout / **0 unseen** on 48-scene staggered suites = **23 misses across 210 measured scenes**; 7/7 solo match; full 192/336-scene confirmation pending) |
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
-| Active work (**Wave 2C**) | Eliminate platform, low-ceiling, and false-victory fallbacks, fix boot WRAM copy timing, and move toward zero `SwapPairs` and zero missed updates |
+| Active work | Eliminate the remaining 23 misses (12 pure-CPU firebar/projectile/enemy frames + ~11 swap fallbacks), complete full 192/336-scene Release Candidate 1.0 confirmation, consolidate toward a pair-free 4P architecture, and run physical NTSC NES hardware testing |
 
 ## Gameplay and hardware
 
@@ -28,7 +28,7 @@ Mario, Luigi, Toad, and Peach each read their own controller and have their own 
 
 Resident collision rectangles keep player identities stable across pair swaps. Each pass reuses the original collision and movement routines where possible. The graphics path selects CHR banks and prepares OAM for the PPU. Award and hazard events feed the APU queues.
 
-WRAM-resident unified player rendering (`wram-fast-draw`), WRAM-resident geometry/terrain (`wram-fast-terrain`), and the experimental **WRAM-resident Pair-B 4-player engine** execute Toad and Peach natively at their physical addresses for physics, terrain, projectiles/bubbles, enemy pre-filtering, rendering, and post-draw services. This substantially reduces `SwapPairs` context swapping in normal gameplay, moving from a 2-player engine run twice via full-state swapping toward a true resident 4-player NES engine on stock NTSC hardware.
+The experimental Waves 1–3 migrate the engine from a 2-player core run twice via full-state swapping toward a **native resident 4-player NES engine** on stock NTSC hardware. Key architectural blocks include WRAM-resident unified player drawing (`wram-fast-draw`) and geometry/terrain (`wram-fast-terrain`), resident Toad and Peach physics, projectiles/bubbles, and enemy pre-filtering, unified Bank-1 Mario and Luigi physics, inline walking Goomba handling, and Bank-2/3 cold terrain and clip handlers. Together these cut `SwapPairs` context swaps dramatically (2,465 instrumented calls across all 192 scenes in Wave 2D, and −83.3% calls from 293 to 49 on the heaviest residual stages between Wave 3C2 and Wave 3D-A), driving toward zero avoidable swaps and a pair-free 4P architecture.
 
 ![Animated diagram of each owner’s two fireball slots and the four stages of a projectile update.](docs/media/projectile-flow.gif)
 
@@ -65,19 +65,30 @@ Both pairs share a fixed-gravity movement core. Toad and Peach update their proj
 | V66 | Shared projectile clipping, direct bubble sprite writes, and generated firebar amplitude lookups. |
 | V67 | Grouped native projectile pass in one PRG bank, faster nonwrapped box overlap, and streamlined enemy contact entry. |
 | Wave 1BC | Intermediate WRAM-resident unified player rendering (`--wram-fast-draw`): 368 misses on 192 scenes, 186 misses on 48-scene staggered world. |
-| Wave 1D | Clean benchmark reference (`wram-fast-draw` + `wram-fast-terrain`): 173 misses on 192 scenes (0 regressions vs V66, max streak 9), 136 on 48-scene staggered world, 7/7 solo parity. |
-| Wave 2B | Experimental WRAM-resident Pair-B engine prototype: 89 misses on 192 scenes, 28 on 48-scene staggered world; 8 local regressions vs Wave 1D under active resolution in Wave 2C. |
+| Wave 1D | WRAM-resident draw + terrain reference: 173 misses on 192 main scenes (175/192 zero-miss, max streak 9), 136 on 48-scene staggered world, 7/7 solo parity. |
+| Wave 2B | First experimental WRAM-resident Pair-B engine prototype: 89 misses on 192 main scenes, 28 on 48-scene staggered world. |
+| Wave 2C | Resolved Pair-B fallback regressions: 36 misses on 192 main scenes (180/192 zero-miss) and 26 on 48-scene staggered world. |
+| Wave 2D | Latest full 192-scene experimental milestone: 35 misses on 192 main scenes (180/192 zero-miss, max streak 3, 14,963.73 avg cy, 2,465 instrumented `SwapPairs` calls) and 27 on 48-scene staggered world. |
+| Wave 3C2 | Native resident engine wave (210-scene targeted + staggered suite): 19 misses on 66 residual scenes (all 11 non-zero Wave 2D stages), 13 world / 6 holdout / 0 unseen = 38 total; 4,096/4,096 firebar oracle match; 7/7 solo parity. |
+| Wave 3D-A | Latest verified experimental prototype (210-scene targeted + staggered suite): 10 misses on 66 targeted residual scenes (61/66 zero-miss), 9 world / 4 holdout / 0 unseen = 23 total across 210 scenes; −83.3% `SwapPairs` calls vs Wave 3C2 on heaviest residual stages (293 → 49); 7/7 solo parity. |
 
 ## Frame timing
 
-![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 173 in Wave 1D (clean reference) and 89 in Wave 2B (experimental prototype). The longest streak falls from 186 in V48 to 9 in Wave 1D and 11 in Wave 2B.](docs/media/cadence.png)
+![Missed updates in 192 matched NTSC scenarios, from 4,426 in V41 to 949 in V67, 173 in Wave 1D, and 35 in Wave 2D. The longest streak falls from 186 in V48 to 29 in V67, 9 in Wave 1D, and 3 in Wave 2D.](docs/media/cadence.png)
 
-All timing results below are emulator-verified on stock NTSC timings in FCEUX (no overclock, no frameskip, stock 8-sprite scanline limit):
+All timing results below are emulator-verified on stock NTSC timings in FCEUX (no overclock, no frameskip, stock 8-sprite scanline limit). Full 192-scene main benchmarks and 210-scene targeted residual + staggered suites are tracked separately:
 
-- **Frozen / versioned baselines**: V66 misses **999 updates** (495 on the 48-scene staggered world); V67 misses **949 updates**.
-- **Wave 1BC (`--wram-fast-draw` intermediate checkpoint)**: **368 misses** on 192 scenes and **186 misses** on the 48-scene staggered world.
-- **Wave 1D (latest clean main-benchmark reference)**: **173 misses** (-82.7% vs V66, -96.1% vs V41), with **175/192** scenes at 0 misses, max consecutive streak **9**, mean **17,578.20 cy**, P95 **24,732 cy**, P99 **28,116 cy**, max **35,599 cy**, and **0 regressions** vs V66; **136 misses** on the 48-scene staggered world (down from 495 in V66); **7/7** solo sequences matching the original reference (`ready_after_start=160`).
-- **Wave 2B (latest measured experimental prototype, not a frozen stable V68 release)**: **89 misses** (-98.0% vs V41's 4,426; -91.1% vs V66's 999; -48.6% vs Wave 1D's 173), with **175/192** scenes at 0 misses across 48,248 logical updates, max streak **11**, mean **15,158.56 cy** (-4,527.74 cy vs V66, -2,419.64 cy vs Wave 1D), median **14,370 cy**, P95 **22,412 cy**, P99 **26,455 cy**, max **40,319 cy**, and 0 trajectory/load divergences. On the 48-scene staggered world, misses drop to **28** (-94.3% vs 495 in V66), with **43/48** scenes at 0 misses, 0 regressions vs V66, and 48/48 world-state identical.
+**Full 192-scene matched NTSC benchmark** (32 levels × 3 forms × 2 controller patterns):
+
+- **Frozen baselines**: **V41** misses **4,426 updates**; **V66** misses **999 updates** on 192 main scenes (plus 495 world / 299 holdout / 63 unseen = **1,856 misses across 336 scenes**); **V67** (latest frozen stable milestone) misses **949 updates** on 192 main scenes (max streak **29**).
+- **Wave 1D**: **173 misses** on 192 main scenes (**175/192** zero-miss, max streak **9**, 0 regressions vs V66) and **136 misses** on the 48-scene staggered world suite.
+- **Wave 2C**: **36 misses** on 192 main scenes (**180/192** zero-miss) and **26 misses** on the 48-scene staggered world suite.
+- **Wave 2D (latest full 192-scene experimental milestone)**: **35 misses** on 192 main scenes (-99.2% vs V41, -96.5% vs V66, -96.3% vs V67, -79.8% vs Wave 1D), with **180/192** scenes at 0 misses, mean **14,963.73 cy**, P99 **25,666 cy**, max **35,213 cy**, max streak **3**, **2,465** instrumented `SwapPairs` calls, and **27 misses** on the 48-scene staggered world suite.
+
+**Targeted 66-scene residual + 144-scene staggered verification (210 measured scenes — not yet full 192-scene)**:
+
+- **Wave 3C2**: **19 misses** across the 66 targeted residual scenes covering all 11 remaining non-zero stages from Wave 2D, plus **13** world / **6** holdout / **0** unseen across the three 48-scene staggered suites = **38 total misses across 210 scenes**; **4,096/4,096** firebar oracle equivalence; **7/7** solo sequences matching `smb.nes` (0 diffs).
+- **Wave 3D-A (latest verified experimental prototype)**: **10 misses** across the 66 targeted residual scenes (**61/66** zero-miss: 8-1 fire 3, 3-2 super 3, 5-4 fire 2, 3-1 fire 1, 7-2 fire 1), **9 misses** on 48 world staggered (**45/48** zero-miss, 48/48 `world_state_identical=True`), **4 misses** on 48 holdout staggered (**47/48** zero-miss, 48/48 `world_state_identical=True`), and **0 misses** on 48 unseen staggered (**48/48** zero-miss, 48/48 `world_state_identical=True`) — **23 total misses across 210 measured scenes**, **7/7** solo vs `smb.nes` with 0 diffs (`ready_after_start=160`), and **−83.3%** `SwapPairs` calls vs Wave 3C2 on the heaviest residual stages (293 → 49).
 
 [Timing data](docs/frame-timing.csv) · [Streak data](docs/frame-streak.csv)
 
@@ -87,8 +98,12 @@ The V67 cumulative patch targets the 40,976-byte Super Mario Bros. (World) image
 
 ## Known limitations
 
-**Wave 2B is an experimental prototype, not a frozen stable V68 release**: it still exhibits **8 local regressions** relative to Wave 1D (3 relative to V66), mostly in **7-4** (46/89 remaining misses, driven by Pair-B platform fallbacks) plus **5-1 super**, **8-2**, **6-2 fire**, and **1-2 super**. Active **Wave 2C** work targets eliminating platform, low-ceiling, and false-victory fallbacks, fixing boot WRAM copy timing, and removing remaining `SwapPairs` overhead. Hardware 8-sprite scanline contention can still cause flicker, unverified simultaneous audio edge combinations remain open, and **real physical NTSC NES hardware validation remains pending** (all current checks are emulator-verified in FCEUX). [Hardware and roadmap](HARDWARE.md)
+**Wave 3D-A is an experimental prototype measured on 210 scenes (66 targeted residual + 144 staggered), not yet full 192-scene / 336-scene confirmed**; **Wave 2D** remains the latest full 192-scene experimental milestone, and **V67** remains the latest frozen stable milestone. Open work covers eliminating the last **23 misses** in the 210-scene suite (12 pure-CPU firebar/projectile/enemy frames + ~11 remaining swap fallbacks), running full 192-scene and 336-scene confirmation for Release Candidate 1.0, consolidating the native resident engine toward zero avoidable swaps / a pair-free 4P architecture, extending continuous controller-only replay coverage across all 32 levels, verifying hardware 8-sprite scanline contention and unverified simultaneous audio edge combinations, and completing **real physical NTSC NES + Four Score + VRC6b hardware testing** (all current checks are emulator-verified only). [Hardware and roadmap](HARDWARE.md)
 
 ## Build status
 
-**V66** is the latest frozen local release (with **V67** as the latest versioned checkpoint), **Wave 1D** (`5ce02035c1aa6ebb0228bc02d07d307a99bf8bc42069f442cd5bb1b37fb29a65`) is the latest clean main-benchmark reference, and **Wave 2B** (`4722af7cc5c51067f72d26ab4ad6b2a8e40163c1c76ab9fb26949f0e8bac0565`) is the latest measured experimental prototype while **Wave 2C** is in progress. All builds and patches stay local while the supplied base patch’s redistribution terms are reviewed; the public V65 incremental update remains available from V63. [Rights and acknowledgements](LEGAL.md)
+- **Latest frozen stable milestone**: **V67** (`92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49`) — 949 misses on 192 main scenes.
+- **Latest full 192-scene experimental milestone**: **Wave 2D** (`f2b35c20c4e3fbbeb6e19a167f78a26aaba8dbba9292ebda3cce4f91d5f82746`) — 35 misses on 192 main scenes (180/192 zero-miss, max streak 3), 27 on 48 world staggered.
+- **Latest verified experimental prototype**: **Wave 3D-A** (`4a5787d39bd602603b7617fc575b77b3d667fdf385904f9d34fee5f87d42c126`) — 23 misses across 210 measured scenes (10 on 66 targeted residual + 9 world / 4 holdout / 0 unseen on 48-scene staggered suites; full 192/336-scene confirmation pending).
+
+All builds and patches stay local while the supplied base patch’s redistribution terms are reviewed; the public V65 incremental update remains available from V63. [Rights and acknowledgements](LEGAL.md)
