@@ -4,6 +4,8 @@
 
 Four Score serial input feeds four physical player contexts. Form, lives, score and persistent collision rectangles stay with their owners. Wave 4D holds more movement, terrain, drawing and contact work in resident routines as the four players interact with one shared world. Some native adapters still exchange state in exceptional paths. A complete inventory of those paths remains open.
 
+V68 runs the shared native spring handler in the owning players' context when an extra player has an active spring contact. The same cold compatibility path resumes the native world loop for large platforms. The five measured suites record 156 complete context exchanges across 93,945 logical updates.
+
 ## Resident coin digits
 
 The controller reader keeps pause edges in each physical slot. The simulation still has independent previous action buttons so a jump or shot belongs to the correct player. Coin digits stay at the owner's addresses between awards. The display reads the extra pair's digits in cartridge RAM, and the rare award retains the native decimal carry. A test in 1-2 checks every owner, four simultaneous pickups, and the extra life for the hundredth coin.

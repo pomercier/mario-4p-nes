@@ -10,14 +10,14 @@ Four people play together as Mario, Luigi, Toad, and Peach, each with small, sup
 
 | | |
 | --- | --- |
-| Frozen stable milestone | **V67** · `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` (949 misses on 192 main scenes; prior frozen baseline **V66** at 999 main / 1,856 across 336 scenes, `8f77126afbf47dad67d2c47b12deada941974f3dbc1417b3cd4191879e292a00`) |
-| Current experimental candidate | **Wave 4D** · `54d3069dadaaa75d3506c8d0114d81f7068fed4d2de8ec86d5a5725beb10edaa` · 0 missed updates in 336 matched historical scenes, down from 1,856 on V66 |
+| Historical V67 checkpoint | **V67** · `92e05c0bbed88a46fbc9718373b8d08d75c218d8b269951eab308eecf33f7c49` (949 misses on 192 main scenes; prior frozen baseline **V66** at 999 main / 1,856 across 336 scenes, `8f77126afbf47dad67d2c47b12deada941974f3dbc1417b3cd4191879e292a00`) |
+| Current local validation candidate | **V68** · `9a36dc48394b66ea37aa6b1d4800db4531d0de14e87d1d30ad3fdb6d4f0185ac` · 0 missed updates across 384 matched NTSC scenes |
 | Historical incremental update | [V65 xdelta release](https://github.com/pomercier/mario-4p-nes/releases/tag/v65) · Requires the exact local V63 build |
 | Players | P1 Mario · P2 Luigi · P3 Toad · P4 Peach |
 | Hardware target | NTSC NES · Four Score · VRC6b / mapper 26 · 64 KiB PRG · 256 KiB CHR (stock clock, no frameskip, 8-sprite scanline limit) |
-| Active work | Resolve the one divergent 2-1 case in the 48-scene reserved suite, extend world-state tracing to the main suite, verify build reproducibility and gameplay coverage, then test on a stock NES |
+| Active work | Extend the continuous replay beyond 2-2, audit remaining context adapters, and verify V68 on stock hardware |
 
-Wave 4D also recorded zero misses on the reserved suite, with **47 of 48** valid comparisons. In the remaining 2-1 scenario, Peach dies on update 282 (reference: 290). The seven solo replays match the original on the 16 measured fields. The 192-scene suite compares actor trajectories and workload counts, and the three historical staggered suites also compare detailed enemy and projectile records.
+V68 passes all 120 spring cases, matches the original on all seven solo replays, and reaches 2-2 in a continuous four-controller run. All five benchmark suites now compare the recorded detailed world state. The reserved suite uses a separately fingerprinted V66 witness with corrected offscreen collision-box ownership. The prior Wave 4D first identified that historical edge-contact discrepancy. Two independent V68 builds match byte for byte.
 
 ## Gameplay and hardware
 
