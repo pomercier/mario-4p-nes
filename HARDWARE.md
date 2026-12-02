@@ -9,9 +9,11 @@ The project targets a stock NTSC NES, Four Score and VRC6b (mapper 26), with 64 
 | Holdout | 48 | 299 | 0 |
 | Unseen | 48 | 63 | 0 |
 
-The additional 48-scene reserved suite also records zero misses. A one-call diagnostic correction to V66 restores physical ownership of the edge collision box used in the 2-1 comparison. The scene then matches V68 at update 282. The seven solo replays match all 16 measured fields.
+The additional 48-scene reserved suite also records zero misses. A one-call diagnostic correction to V66 restores physical ownership of the edge collision box used in the 2-1 comparison. The scene then matches V68 at update 282. The seven solo replays match all 16 measured fields. The highest sampled frame takes 29,704 CPU cycles against a nominal 29,780-cycle frame budget. Physical timing headroom remains unmeasured.
 
-1. Extend coverage beyond the five timing suites. Validate additional interactions and continue the natural traversal from 2-2.
+A cold-boot replay of four controller masks per hardware frame clears the first nine stages and reaches 3-2 after 26,434 hardware frames. All four players retain their starting lives.
+
+1. Extend coverage beyond the five timing suites. Validate additional interactions and continue the traversal from 3-2.
 2. Inventory physical player state and remaining context swaps. Consolidate resident paths while preserving event order and the measured frame pacing.
 3. Validate interactions and extend four-controller traversal across the 32 levels. Check individual awards, concurrent audio, transitions and elimination paths.
 4. Test cold boot, reset, scrolling, Four Score input, eight-sprite scanline contention and audio on a stock console. Check 2-2 and 7-2 with four shooting players, 4-1 with Lakitu and Spiny, and 5-4 with firebars. Verify the four coin counters, 100-coin extra lives and concurrent extra-life/death cues.

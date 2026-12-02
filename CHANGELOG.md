@@ -3,8 +3,9 @@
 ## V68 (local validation candidate)
 
 - Record zero missed updates and matching measured actor, enemy and projectile state across 384 scenes. The reserved suite uses a V66 witness with corrected physical collision-box ownership.
-- Restore simultaneous spring launches for all four physical players. All 120 spring cases pass and the continuous four-controller replay clears 2-1 and reaches 2-2.
+- Restore simultaneous spring launches for all four physical players. All 120 spring cases pass. The continuous four-controller replay clears nine stages and enters 3-2 with all four players at their starting lives.
 - Match the original in seven solo replays. Two independent builds match SHA-256 `9a36dc48394b66ea37aa6b1d4800db4531d0de14e87d1d30ad3fdb6d4f0185ac`.
+- Pass 21 castle axe cases, 16 coin-pickup cases and 36 verified walk-cycle captures on the exact V68 build.
 - Physical NES validation and the complete controller replay remain open.
 
 ## Wave 4D (experimental)

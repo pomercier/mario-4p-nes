@@ -4,7 +4,7 @@
 
 Four Score serial input feeds four physical player contexts. Form, lives, score and persistent collision rectangles stay with their owners. Wave 4D holds more movement, terrain, drawing and contact work in resident routines as the four players interact with one shared world. Some native adapters still exchange state in exceptional paths. A complete inventory of those paths remains open.
 
-V68 runs the shared native spring handler in the owning players' context when an extra player has an active spring contact. The same cold compatibility path resumes the native world loop for large platforms. The five measured suites record 156 complete context exchanges across 93,945 logical updates.
+V68 runs the shared native spring handler in the owning players' context when an extra player has an active spring contact. The same cold compatibility path resumes the native world loop for large platforms. The five measured suites record 156 full exchanges and 34 partial block-bump exchanges across 93,945 logical updates. Of the full exchanges, 116 occur in the native terrain path, 36 in pit fallback and phase completion, two in render fallback, and two in native enemy contacts. The 13-byte block-bump adapter takes 249 cycles per call in these samples.
 
 ## Resident coin digits
 
