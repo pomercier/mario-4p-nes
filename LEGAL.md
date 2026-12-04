@@ -4,7 +4,7 @@ Mario 4P is an unofficial research project. Nintendo developed Super Mario Bros.
 
 The distribution uses the original cartridge supplied by the player and the project's production sources. The browser decoder is accompanied by its upstream license notices. [Public repository](https://github.com/pomercier/mario-4p-nes)
 
-Keep local game images, supplied patches, extracted graphics or audio, emulator states, and captures outside published material. The V63 release contains the audited project update from the exact V62 build. Confirm permission for any externally sourced content. [Nintendo Game Content Guidelines](https://www.nintendo.co.jp/networkservice_guideline/en/index.html)
+The public gallery contains six maintainer-approved screenshots captured from Release 1. Nintendo's game artwork remains credited to Nintendo. Game binaries, emulator states, and extracted graphics or audio are kept out of the public repository. [Nintendo Game Content Guidelines](https://www.nintendo.co.jp/networkservice_guideline/en/index.html)
 
 ## Release 1 provenance
 

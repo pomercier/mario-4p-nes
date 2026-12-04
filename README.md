@@ -8,7 +8,7 @@ Play the original Super Mario Bros. levels side by side as Mario, Luigi, Toad, a
 
 **[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)** · [Download the Xdelta patch](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta) · [Build from source](#build-from-source)
 
-![Original illustration of four color-coded controllers](docs/media/mario-4p-cover.png)
+**Original Nintendo NES support.** The Nintendo Four Score is optional for one or two players and required for three or four players.
 
 ## Get your four-player ROM
 
@@ -17,6 +17,20 @@ Play the original Super Mario Bros. levels side by side as Mario, Luigi, Toad, a
 3. Download `Mario_4P.nes` and load it with a compatible emulator or cartridge setup.
 
 The converter runs in your browser. Your ROM stays on your device, and there is no account to create.
+
+## Gameplay
+
+| Four-player title screen | World 1-1 in motion |
+| --- | --- |
+| ![Title screen with four players selected](docs/media/gameplay/title-four-players.png) | ![All four characters moving in World 1-1](docs/media/gameplay/world-1-1-four-players.png) |
+
+| Mario | Luigi |
+| --- | --- |
+| ![Mario in Small, Super and Fire forms](docs/media/gameplay/mario-three-forms.png) | ![Luigi in Small, Super and Fire forms](docs/media/gameplay/luigi-three-forms.png) |
+| **Toad** | **Peach** |
+| ![Toad in Small, Super and Fire forms](docs/media/gameplay/toad-three-forms.png) | ![Peach in Small, Super and Fire forms](docs/media/gameplay/peach-three-forms.png) |
+
+Screenshots captured in FCEUX from Release 1. The power-up forms were set for the captures.
 
 ## Patch offline
 
@@ -46,6 +60,8 @@ Patch operations on Windows and macOS download and cache xdelta3 when needed. Do
 
 ## Hardware
 
-The target is a stock NTSC NES, a Four Score and a compatible VRC6b cartridge. Emulator validation uses the native clock and hardware sprite limit. The maintainer reports that the ROM works on a physical NES. The [hardware test record](docs/HARDWARE_VALIDATION.md) documents the scope of that confirmation.
+Mario 4P runs on original Nintendo NES hardware (NTSC, stock speed) with a compatible mapper-26 cartridge or flash cartridge. For one or two players, plug the controllers directly into the NES. For three or four players, a Nintendo Four Score is required. The maintainer reports a successful physical NES playtest. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the scope of that confirmation.
+
+The Lua scripts under `tests/` cover solo behavior, frame timing, balance-platform rendering, the title menu and walking animations. They are used for emulator validation.
 
 [SHA-256 checksums](SHA256SUMS.txt) · [Controls](HARDWARE.md) · [Architecture](ARCHITECTURE.md) · [Physical NES checklist](docs/HARDWARE_VALIDATION.md) · [Credits and rights](LEGAL.md) · [Browser decoder notices](docs/vendor/rom-patcher/README.md)
