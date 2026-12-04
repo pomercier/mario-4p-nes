@@ -9,11 +9,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-# Direct script execution starts with tools/ on sys.path, not the repository root.
+# Direct script execution starts with tools/ on sys.path.
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from build import PATCH_NAME, build_products
+from src.mario4p.distribution import PATCH_NAME, build_products
 
 
 def fingerprint(path: Path, name: str | None = None) -> dict:

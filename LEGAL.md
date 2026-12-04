@@ -1,11 +1,15 @@
 # Rights and acknowledgements
 
-Mario 4P is an unofficial project independent of Nintendo. Nintendo created Super Mario Bros. and the NES. The title-card illustration was created for this project. Players supply their own compatible original ROM.
+Mario 4P is an unofficial research project. Nintendo developed Super Mario Bros. and the NES. The source-only builder reproduces V70 from the verified original cartridge. Original technical illustrations depict hardware concepts and measured timing.
 
-The maintainer confirmed that contributions from the historical two-player patch were removed. The verified source build uses the player's original cartridge and project sources with zero imported bytes from historical patches.
+The distribution uses the original cartridge supplied by the player and the project's production sources. The browser decoder is accompanied by its upstream license notices. [Public repository](https://github.com/pomercier/mario-4p-nes)
 
-A distinct historical four-player patch remains under review. Its decoded image is identified by SHA-256 `1ada695f6725d6b24a223283edff848035b103e56a3c594035da4b0e635f1014`. The recorded 173-byte PRG span `0xD59A–0xD646` matches its output and the current build. The span is assembled across `QueueBalanceRope` and `PrepareBalanceRopeAddress` in `src/mapper_platform.asm`. Nine positions differ from the historical two-player image. The four-player patch header supplies a filename. Its authorship and redistribution terms remain unverified.
+Keep local game images, supplied patches, extracted graphics or audio, emulator states, and captures outside published material. The V63 release contains the audited project update from the exact V62 build. Confirm permission for any externally sourced content. [Nintendo Game Content Guidelines](https://www.nintendo.co.jp/networkservice_guideline/en/index.html)
 
-The engine source package and cumulative patch are pending confirmation of rights in that separate four-player material. The public repository provides the independently authored build entry point, distribution tooling, and browser UI. The browser decoder's third-party licenses are documented alongside it. [Decoder notices](docs/vendor/rom-patcher/README.md)
+## Release 1 provenance
 
-[Back to Mario 4P](README.md)
+The maintainer confirmed removal of contributions from the historical two-player hack. The verified build uses the original cartridge and project sources, with zero imported bytes from historical patches.
+
+The prior review identified a 173-byte span across the rope queue and address routines in the separate historical four-player patch. The production tree implements the work in [balance_rope.asm](src/balance_rope.asm) using a shared packet writer and row/nametable address calculation. It uses the project's existing slot-index adapters for row and cursor adjustments. The historical implementation is retained locally for validation. It is excluded from the production source tree.
+
+The cumulative patch is built and decoded against the exact original cartridge. Its checksum and the checksum of the resulting ROM are in [SHA256SUMS.txt](SHA256SUMS.txt). A complete ROM is required to apply it.

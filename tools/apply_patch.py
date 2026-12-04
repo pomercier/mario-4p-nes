@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Apply the verified cumulative Mario 4P V70 patch locally."""
+"""Apply the verified cumulative Mario 4P patch locally."""
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -10,23 +11,22 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 
-ORIGINAL_SHA256 = "0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea"
-PATCH_SHA256 = "08c512ef8d7a1f3a04e93142c90d0e156c4e1b004a671eeab46f97ac00b74bd8"
-OUTPUT_SHA256 = "93d390a353e0f72a3226ee3e6febbdadcd7ce5e27d70ded3f7af69d920df31dd"
+MANIFEST = Path(__file__).resolve().parents[1] / 'docs/release-manifest.json'
 
 
-def verify(path: Path, size: int, expected: str, message: str) -> None:
+def verify(path: Path, entry: dict, message: str) -> None:
+    size = entry['size']
     with path.open("rb") as stream:
         data = stream.read(size + 1)
-    if len(data) != size or hashlib.sha256(data).hexdigest() != expected:
+    if len(data) != size or hashlib.sha256(data).hexdigest() != entry['sha256']:
         raise ValueError(message)
 
 
-def apply_patch(original: Path, patch: Path, output: Path) -> None:
+def apply_patch(original: Path, patch: Path, output: Path, manifest: dict) -> None:
     if output.exists():
         raise FileExistsError(f"{output} already exists.")
-    verify(original, 40976, ORIGINAL_SHA256, "Incompatible original ROM.")
-    verify(patch, 36342, PATCH_SHA256, "Incompatible patch. Use the cumulative V70 xdelta.")
+    verify(original, manifest['original'], "Incompatible original ROM.")
+    verify(patch, manifest['patch'], "Incompatible cumulative patch.")
 
     decoder = shutil.which("xdelta3")
     if decoder is None:
@@ -40,7 +40,7 @@ def apply_patch(original: Path, patch: Path, output: Path) -> None:
             check=True,
             env=env,
         )
-        verify(result, 327696, OUTPUT_SHA256, "The output failed its SHA-256 check.")
+        verify(result, manifest['output'], "The output failed its SHA-256 check.")
         output.hardlink_to(result)
 
 
@@ -51,10 +51,11 @@ def main() -> None:
     args = parser.parse_args()
     output = Path.cwd() / "Mario_4P.nes"
     try:
-        apply_patch(args.original.resolve(), args.patch.resolve(), output)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        manifest = json.loads(MANIFEST.read_text())
+        apply_patch(args.original.resolve(), args.patch.resolve(), output, manifest)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Error: {error}\n")
-    print(f"{OUTPUT_SHA256}  {output.name}")
+    print(f"{manifest['output']['sha256']}  {output.name}")
 
 
 if __name__ == "__main__":
