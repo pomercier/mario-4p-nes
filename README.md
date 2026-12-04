@@ -30,7 +30,9 @@ python tools/apply_patch.py original.nes
 
 ## Build from Source
 
-The local builder assembles the engine using Python 3 and ASM6f. Patch creation additionally needs xdelta3. The full source package is pending redistribution clearance.
+The [build entry point](build.py), [release staging tool](tools/prepare_release.py), and [emulator process runner](tools/emulator_process.py) are available. Building requires the complete engine source package, which is pending clearance for the separate historical four-player patch. See the [provenance record](LEGAL.md).
+
+With the complete package, install Python 3 and ASM6f. Patch generation additionally requires xdelta3.
 
 ```sh
 python build.py original.nes
@@ -40,4 +42,4 @@ python build.py original.nes --both
 
 Commands create `Mario_4P.nes`, `Mario_4P.xdelta`, or both. Use your own compatible Super Mario Bros. cartridge image.
 
-[SHA-256 checksums](SHA256SUMS.txt) · [Hardware and controls](HARDWARE.md) · [Engine and validation](docs/engine.md) · [Contributing](CONTRIBUTING.md) · [Credits and rights](LEGAL.md) · [Browser decoder licenses](docs/vendor/rom-patcher/README.md)
+[SHA-256 checksums](SHA256SUMS.txt) · [Hardware and controls](HARDWARE.md) · [Physical NES checklist](docs/HARDWARE_VALIDATION.md) · [Engine and validation](docs/engine.md) · [Contributing](CONTRIBUTING.md) · [Credits and rights](LEGAL.md) · [Browser decoder licenses](docs/vendor/rom-patcher/README.md)
