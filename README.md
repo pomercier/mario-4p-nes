@@ -24,6 +24,8 @@ python tools/apply_patch.py original.nes
 
 Install Python 3.10 or later and [ASM6f](https://github.com/freem/asm6f) on your PATH. The patch-producing modes also require xdelta3.
 
+Release 1 was verified with ASM6f **1.6 (+ f003)** and xdelta3 **3.2.2**. To install ASM6f on Linux, build its upstream source with `make`, put the resulting `asm6f` executable on PATH, and check its version with `asm6f -?`.
+
 ```sh
 python build.py original.nes
 python build.py original.nes --xdelta
