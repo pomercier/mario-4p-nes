@@ -1,6 +1,8 @@
 # Physical NES validation
 
-Use a stock NTSC NES, Four Score and a compatible mapper-26 cartridge.
+The maintainer reports a successful test of the ROM on a physical NES. The exact ROM checksum, cartridge setup and scenarios played were not recorded with that report.
+
+For follow-up testing, use a stock NTSC NES, Four Score and a compatible mapper-26 cartridge.
 Record the cartridge SHA-256 from the [checksum list](../SHA256SUMS.txt).
 
 1. Cold boot and cycle the controller-count menu. Check silhouette spacing.
@@ -9,5 +11,3 @@ Record the cartridge SHA-256 from the [checksum list](../SHA256SUMS.txt).
 4. Check linked moving platforms and rope length changes in 3-3.
 5. Check enemy visibility in 4-1 and concurrent fireballs in a busy castle.
 6. Record the controller inputs, level, player forms and location for each issue.
-
-Stock-console testing is pending.

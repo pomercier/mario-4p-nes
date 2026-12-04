@@ -1,20 +1,26 @@
 # Mario 4P
 
-![Four color-coded NES controllers for Mario, Luigi, Toad and Peach](docs/media/mario-4p-cover.png)
+**Four players. One screen. One Mushroom Kingdom.**
 
-Play Super Mario Bros. together on one screen. Mario, Luigi, Toad and Peach share the level, enemies and platforms. Each player keeps their own controller, power-up state and lives.
+Play the original Super Mario Bros. levels side by side as Mario, Luigi, Toad, and Peach. Everyone has their own controller, lives, and power-ups.
 
-**[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)** · **[Download Xdelta Patch](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta)** · **[Build from Source](#build-from-source)**
+[![Play in 4 Players — open the online ROM patcher](docs/media/online-patcher.svg)](https://pomercier.github.io/mario-4p-nes/)
 
-| Player 1 | Player 2 | Player 3 | Player 4 |
-| :---: | :---: | :---: | :---: |
-| Mario | Luigi | Toad | Peach |
+**[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)** · [Download the Xdelta patch](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta) · [Build from source](#build-from-source)
 
-## Play in 4 Players
+![Original illustration of four color-coded controllers](docs/media/mario-4p-cover.png)
 
-Supply your own compatible original NES ROM to the browser patcher. The browser verifies it, applies the hosted patch and downloads `Mario_4P.nes`. The ROM stays in the browser.
+## Get your four-player ROM
 
-For offline patching, download `Mario_4P.xdelta` and run from the repository root:
+1. Open the [online ROM patcher](https://pomercier.github.io/mario-4p-nes/).
+2. Choose or drop your compatible original Super Mario Bros. NES ROM. The patcher checks its SHA-256.
+3. Download `Mario_4P.nes` and load it with a compatible emulator or cartridge setup.
+
+The converter runs in your browser. Your ROM stays on your device, and there is no account to create.
+
+## Patch offline
+
+Download [`Mario_4P.xdelta`](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta) into the repository root and run:
 
 ```sh
 python3 tools/apply_patch.py original.nes
@@ -40,6 +46,6 @@ Patch operations on Windows and macOS download and cache xdelta3 when needed. Do
 
 ## Hardware
 
-The target is a stock NTSC NES, a Four Score and a compatible VRC6b cartridge. Emulator validation uses the native clock and hardware sprite limit. A physical NES playtest is pending.
+The target is a stock NTSC NES, a Four Score and a compatible VRC6b cartridge. Emulator validation uses the native clock and hardware sprite limit. The maintainer reports that the ROM works on a physical NES. The [hardware test record](docs/HARDWARE_VALIDATION.md) documents the scope of that confirmation.
 
 [SHA-256 checksums](SHA256SUMS.txt) · [Controls](HARDWARE.md) · [Architecture](ARCHITECTURE.md) · [Physical NES checklist](docs/HARDWARE_VALIDATION.md) · [Credits and rights](LEGAL.md) · [Browser decoder notices](docs/vendor/rom-patcher/README.md)
