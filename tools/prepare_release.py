@@ -6,7 +6,12 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
+
+# Direct script execution starts with tools/ on sys.path, not the repository root.
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from build import PATCH_NAME, build_products
 
@@ -35,7 +40,8 @@ def main() -> None:
             input_rom = work / 'input.nes'
             shutil.copyfile(args.original, input_rom)
             rom, patch = build_products(input_rom, work, with_patch=True)
-            assert patch is not None
+            if patch is None:
+                raise ValueError('Patch generation did not produce a release artifact.')
             manifest = {
                 'original': fingerprint(input_rom, 'original.nes'),
                 'patch': fingerprint(patch),
