@@ -14,25 +14,29 @@ Play Super Mario Bros. together on one screen. Mario, Luigi, Toad and Peach shar
 
 Supply your own compatible original NES ROM to the browser patcher. The browser verifies it, applies the hosted patch and downloads `Mario_4P.nes`. The ROM stays in the browser.
 
-For offline patching, download `Mario_4P.xdelta` and run:
+For offline patching, download `Mario_4P.xdelta` and run from the repository root:
 
 ```sh
-python tools/apply_patch.py original.nes
+python3 tools/apply_patch.py original.nes
 ```
 
 ## Build from Source
 
-With Python 3.10 or later, run from the repository root:
+With Python 3.10 or later, run from the repository root. On Windows, replace `python3` with `py -3` in these commands and in the offline patching command.
 
 ```sh
-python build.py original.nes
-python build.py original.nes --xdelta
-python build.py original.nes --both
+python3 build.py original.nes
+python3 build.py original.nes --xdelta
+python3 build.py original.nes --both
 ```
 
 Use `--output-dir` to choose the destination. The modes produce the ROM, the cumulative patch, or both. The builder checks the original cartridge SHA-256 before assembly.
 
-When ASM6f is missing, the builder compiles the bundled [ASM6f 1.6 (+ f003) source](https://github.com/freem/asm6f/tree/122c370183d3db267debea2f46985ce12743a5fb) once and caches it locally. CachyOS, Arch, Debian, Ubuntu and Fedora use their package manager to install a missing C compiler or xdelta3. Package installation can require network access and prompt for `sudo`. xdelta3 is only needed for patch operations. Release 1 used xdelta3 3.2.2.
+- **Windows** — missing ASM6f is downloaded from the [upstream release](https://github.com/freem/asm6f/releases/tag/v1.6_f03) and cached for your account.
+- **macOS** — the builder compiles the bundled ASM6f source on Intel and Apple silicon. If Apple Command Line Tools are missing, finish the macOS installation prompt and rerun the build.
+- **Linux** — the builder compiles the bundled ASM6f source. On CachyOS, Arch, Debian, Ubuntu and Fedora, it uses the system package manager for a missing C compiler or xdelta3. This can require network access and `sudo`.
+
+Patch operations on Windows and macOS download and cache xdelta3 when needed. Downloaded archives are checked against pinned SHA-256 hashes. The default ROM build uses ASM6f only. Release 1 used xdelta3 3.2.2.
 
 ## Hardware
 

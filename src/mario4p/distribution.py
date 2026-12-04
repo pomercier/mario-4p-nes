@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 
 from .builder import build_rom
 from .toolchain import require_xdelta
@@ -15,21 +16,26 @@ PATCH_NAME = 'Mario_4P.xdelta'
 
 def generate_xdelta(original: Path, rom: Path, patch: Path) -> None:
     """Encode a cumulative patch and verify an independent decode."""
+    if patch.exists():
+        raise FileExistsError(f'{patch} already exists.')
     executable = require_xdelta()
     env = os.environ.copy()
     env.pop('XDELTA', None)
-    decoded = patch.with_suffix('.verified.nes')
-    subprocess.run(
-        [executable, '-e', '-A', '-D', '-S', 'lzma', '-s', str(original), str(rom), str(patch)],
-        check=True, env=env,
-    )
-    subprocess.run(
-        [executable, '-d', '-D', '-R', '-s', str(original), str(patch), str(decoded)],
-        check=True, env=env,
-    )
-    if decoded.read_bytes() != rom.read_bytes():
-        raise ValueError('The decoded xdelta differs from the assembled ROM.')
-    decoded.unlink()
+    with TemporaryDirectory(dir=patch.parent) as directory:
+        work = Path(directory)
+        shutil.copyfile(original, work / 'original.nes')
+        shutil.copyfile(rom, work / 'target.nes')
+        subprocess.run(
+            [executable, '-e', '-A', '-D', '-S', 'lzma', '-s', 'original.nes', 'target.nes', 'patch.xdelta'],
+            cwd=work, check=True, env=env,
+        )
+        subprocess.run(
+            [executable, '-d', '-D', '-R', '-s', 'original.nes', 'patch.xdelta', 'decoded.nes'],
+            cwd=work, check=True, env=env,
+        )
+        if (work / 'decoded.nes').read_bytes() != (work / 'target.nes').read_bytes():
+            raise ValueError('The decoded xdelta differs from the assembled ROM.')
+        (work / 'patch.xdelta').replace(patch)
 
 
 def build_products(original: Path, work: Path, *, with_patch: bool) -> tuple[Path, Path | None]:
