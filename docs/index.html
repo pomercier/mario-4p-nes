@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Mario 4P — Online ROM Patcher</title>
+  <link rel="stylesheet" href="./patcher.css">
+  <script defer src="./vendor/rom-patcher/BinFile.js"></script>
+  <script defer src="./vendor/rom-patcher/RomPatcher.format.vcdiff.js"></script>
+  <script defer src="./patcher.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="platform">NES <span>•</span> FOUR SCORE <span>•</span> V70</p>
+      <h1>Mario <span>4P</span></h1>
+      <p class="intro">Play Super Mario Bros. with up to four players. Start with a compatible original NES ROM.</p>
+    </header>
+    <section class="converter" aria-labelledby="converter-title">
+      <h2 id="converter-title">Online ROM Patcher</h2>
+      <div id="drop-zone" class="slot">
+        <button id="choose" type="button" disabled>Choose original ROM</button>
+        <input id="rom-file" type="file" hidden>
+        <p>Or drag and drop your ROM here</p>
+      </div>
+      <details class="local-patch">
+        <summary>Use a local V70 patch</summary>
+        <p>The public patch download is pending. If you already have the verified V70 xdelta, select it before choosing your ROM.</p>
+        <label for="patch-file">Local V70 xdelta</label>
+        <input id="patch-file" type="file" accept=".xdelta,.vcdiff" disabled>
+      </details>
+      <p id="status" role="status" aria-live="polite">Your ROM stays in this browser.</p>
+      <a id="download" class="download" download="Mario_4P.nes" hidden>Download Mario_4P.nes</a>
+      <noscript>This patcher requires JavaScript to verify and convert your ROM.</noscript>
+    </section>
+    <footer>
+      <a href="https://github.com/pomercier/mario-4p-nes">Project on GitHub</a>
+      <a href="./vendor/rom-patcher/README.md">Third-party licenses</a>
+    </footer>
+  </main>
+</body>
+</html>
