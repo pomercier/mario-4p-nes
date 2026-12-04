@@ -7,8 +7,27 @@
 - **One shared adventure.** Time jumps together, clear pipes and platforms, and fight through the same castles.
 - **Built for the NES.** The hardware target is a stock NTSC NES with a Four Score and a compatible VRC6b cartridge. Testing uses the native clock and the original sprite limit.
 
-## Playtest status
+## Pick a controller
 
-Validation is under way in emulation. Testing on a physical NES and the public download are pending. The planned release will use an unmodified NTSC copy of Super Mario Bros. as its input.
+| Player 1 | Player 2 | Player 3 | Player 4 |
+| :---: | :---: | :---: | :---: |
+| **Mario** | **Luigi** | **Toad** | **Peach** |
+
+## V70 playtest
+
+| Stock-clock emulation | Result |
+| --- | --- |
+| Arcade-style co-op benchmark | 852 scenarios with zero missed updates |
+| Solo comparison | 7 replays matched the original on measured fields |
+| Stock NTSC NES with Four Score | Physical playtest pending |
+
+The V70 source build and cumulative xdelta produce the same ROM from a verified NTSC cartridge image. The source package, patch, and online patcher are pending redistribution review.
+
+```sh
+python build.py original.nes
+```
+
+The source builder uses Python 3 and ASM6f and creates `Mario_4P.nes`.
+
 
 [Hardware & controls](HARDWARE.md) · [Engine & validation](docs/engine.md) · [Report a finding](CONTRIBUTING.md) · [Credits](LEGAL.md)
