@@ -6,12 +6,18 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 
-MANIFEST = Path(__file__).resolve().parents[1] / 'docs/release-manifest.json'
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / 'docs/release-manifest.json'
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.mario4p.toolchain import require_xdelta
 
 
 def verify(path: Path, entry: dict, message: str) -> None:
@@ -28,9 +34,7 @@ def apply_patch(original: Path, patch: Path, output: Path, manifest: dict) -> No
     verify(original, manifest['original'], "Incompatible original ROM.")
     verify(patch, manifest['patch'], "Incompatible cumulative patch.")
 
-    decoder = shutil.which("xdelta3")
-    if decoder is None:
-        raise FileNotFoundError("Install xdelta3 and put it on your PATH.")
+    decoder = require_xdelta()
     env = os.environ.copy()
     env.pop("XDELTA", None)
     with TemporaryDirectory(dir=output.parent) as directory:

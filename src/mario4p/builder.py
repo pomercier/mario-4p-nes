@@ -2,11 +2,11 @@
 
 from hashlib import sha256
 from pathlib import Path
-import shutil
 import sys
 from tempfile import TemporaryDirectory
 
 from .paths import SOURCE_ROOT
+from .toolchain import require_assembler
 
 
 ORIGINAL_SHA256 = '0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea'
@@ -25,9 +25,7 @@ def build_rom(original: Path, output: Path) -> None:
     if fingerprint != ORIGINAL_SHA256:
         raise ValueError(f'Unsupported original ROM SHA-256: expected {ORIGINAL_SHA256}, got {fingerprint}')
 
-    assembler = shutil.which('asm6f')
-    if assembler is None:
-        raise ValueError('Install ASM6f and put it on PATH.')
+    assembler = require_assembler()
 
     # Existing source generators are shared with the local historical tool.
     source_path = str(SOURCE_ROOT)

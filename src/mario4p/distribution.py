@@ -6,6 +6,7 @@ import shutil
 import subprocess
 
 from .builder import build_rom
+from .toolchain import require_xdelta
 
 
 ROM_NAME = 'Mario_4P.nes'
@@ -14,9 +15,7 @@ PATCH_NAME = 'Mario_4P.xdelta'
 
 def generate_xdelta(original: Path, rom: Path, patch: Path) -> None:
     """Encode a cumulative patch and verify an independent decode."""
-    executable = shutil.which('xdelta3')
-    if executable is None:
-        raise ValueError('Install xdelta3 and put it on PATH to generate a patch.')
+    executable = require_xdelta()
     env = os.environ.copy()
     env.pop('XDELTA', None)
     decoded = patch.with_suffix('.verified.nes')

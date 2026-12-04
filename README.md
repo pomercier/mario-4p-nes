@@ -14,7 +14,7 @@ Play Super Mario Bros. together on one screen. Mario, Luigi, Toad and Peach shar
 
 Supply your own compatible original NES ROM to the browser patcher. The browser verifies it, applies the hosted patch and downloads `Mario_4P.nes`. The ROM stays in the browser.
 
-For offline patching, download `Mario_4P.xdelta`, install xdelta3 and run:
+For offline patching, download `Mario_4P.xdelta` and run:
 
 ```sh
 python tools/apply_patch.py original.nes
@@ -22,9 +22,7 @@ python tools/apply_patch.py original.nes
 
 ## Build from Source
 
-Install Python 3.10 or later and [ASM6f](https://github.com/freem/asm6f) on your PATH. The patch-producing modes also require xdelta3.
-
-Release 1 was verified with ASM6f **1.6 (+ f003)** and xdelta3 **3.2.2**. To install ASM6f on Linux, build its upstream source with `make`, put the resulting `asm6f` executable on PATH, and check its version with `asm6f -?`.
+With Python 3.10 or later, run from the repository root:
 
 ```sh
 python build.py original.nes
@@ -33,6 +31,8 @@ python build.py original.nes --both
 ```
 
 Use `--output-dir` to choose the destination. The modes produce the ROM, the cumulative patch, or both. The builder checks the original cartridge SHA-256 before assembly.
+
+When ASM6f is missing, the builder compiles the bundled [ASM6f 1.6 (+ f003) source](https://github.com/freem/asm6f/tree/122c370183d3db267debea2f46985ce12743a5fb) once and caches it locally. CachyOS, Arch, Debian, Ubuntu and Fedora use their package manager to install a missing C compiler or xdelta3. Package installation can require network access and prompt for `sudo`. xdelta3 is only needed for patch operations. Release 1 used xdelta3 3.2.2.
 
 ## Hardware
 
