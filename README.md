@@ -1,39 +1,43 @@
-# Mario 4P — Four Players. One Classic Adventure.
+# Mario 4P
 
-![Mario 4P title card with four color-coded controllers for Mario, Luigi, Toad, and Peach](docs/media/mario-4p-cover.png)
+![Mario 4P title card with four color-coded NES controllers](docs/media/mario-4p-cover.png)
 
-**Play Super Mario Bros. together on one screen.** Mario 4P brings local co-op for up to four players to the NES. Mario, Luigi, Toad, and Peach share the same level, enemies, and platforms. Each player has their own controller, power-up state, and lives, and can play in Small, Super, or Fire form.
+Play Super Mario Bros. together on one screen. Mario, Luigi, Toad, and Peach share the level, enemies, and platforms. Each player has a controller, power-up state, and lives.
 
-- **One shared adventure.** Time jumps together, clear pipes and platforms, and fight through the same castles.
-- **Built for the NES.** The hardware target is a stock NTSC NES with a Four Score and a compatible VRC6b cartridge. Testing uses the native clock and the original sprite limit.
+**[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)** · **[Download the Xdelta Patch](#download-the-xdelta-patch)** · **[Build from Source](#build-from-source)**
 
-**[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)**
-
-## Pick a controller
+### Local co-op
 
 | Player 1 | Player 2 | Player 3 | Player 4 |
 | :---: | :---: | :---: | :---: |
-| **Mario** | **Luigi** | **Toad** | **Peach** |
+| Mario | Luigi | Toad | Peach |
 
-## V70 playtest
+The target is a stock NTSC NES with Four Score and a compatible VRC6b cartridge. The game has been validated at the native clock in emulation. A physical NES playtest is pending.
 
-| Stock-clock emulation | Result |
-| --- | --- |
-| Arcade-style co-op benchmark | 852 scenarios with zero missed updates |
-| Solo comparison | 7 replays matched the original on measured fields |
-| Stock NTSC NES with Four Score | Physical playtest pending |
+## Play in 4 Players
 
-## Convert your cartridge image
+Open the [online patcher](https://pomercier.github.io/mario-4p-nes/) and choose or drop your original NES ROM. The browser checks the original, fetches the patch from the site, then verifies the downloaded `Mario_4P.nes`. Your ROM stays in the browser. Conversion will be available when the public patch is hosted.
 
-The online patcher's preview accepts a verified local V70 xdelta. Once the public patch is available, it will load automatically. Your ROM stays in your browser.
+## Download the Xdelta Patch
 
-You can also use the [local Python patcher](tools/apply_patch.py) with Python 3, xdelta3 on your PATH, and the verified V70 patch in your working directory.
+The cumulative patch applies directly to the compatible original ROM. The public Release 1 download is pending redistribution clearance.
+
+With the verified patch already available locally, use xdelta3 or the [Python patch applicator](tools/apply_patch.py).
 
 ```sh
 python tools/apply_patch.py original.nes
 ```
 
-Both converters verify their input and produce `Mario_4P.nes` with the same SHA-256 as the independently validated source build. The source package and the public patch download remain pending redistribution review.
+## Build from Source
 
+The local builder assembles the engine using Python 3 and ASM6f. Patch creation additionally needs xdelta3. The full source package is pending redistribution clearance.
 
-[Hardware & controls](HARDWARE.md) · [Engine & validation](docs/engine.md) · [Report a finding](CONTRIBUTING.md) · [Credits](LEGAL.md)
+```sh
+python build.py original.nes
+python build.py original.nes --xdelta
+python build.py original.nes --both
+```
+
+Commands create `Mario_4P.nes`, `Mario_4P.xdelta`, or both. Use your own compatible Super Mario Bros. cartridge image.
+
+[SHA-256 checksums](SHA256SUMS.txt) · [Hardware and controls](HARDWARE.md) · [Engine and validation](docs/engine.md) · [Contributing](CONTRIBUTING.md) · [Credits and rights](LEGAL.md) · [Browser decoder licenses](docs/vendor/rom-patcher/README.md)

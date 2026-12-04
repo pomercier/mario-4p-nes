@@ -61,11 +61,21 @@ h2 { font-size: clamp(1.05rem, 5vw, 1.45rem); margin: 0 0 1.1rem; }
 .slot.dragging { border-color: #ffbe87; background: #36272b; }
 .slot p { margin: .9rem 0 0; color: var(--muted); font-size: .85rem; }
 
-.local-patch { margin-top: 1rem; color: var(--muted); font-size: .85rem; }
-.local-patch summary { cursor: pointer; color: #ffbf94; }
-.local-patch p { max-width: 48ch; margin: .7rem auto; line-height: 1.5; }
-.local-patch label { display: block; margin-bottom: .35rem; }
-.local-patch input { max-width: 100%; color: inherit; }
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem 1.2rem;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .85rem;
+  font-weight: bold;
+}
+.players li:nth-child(1) { color: #ff927d; }
+.players li:nth-child(2) { color: #bfe49b; }
+.players li:nth-child(3) { color: #a8cef9; }
+.players li:nth-child(4) { color: #f8b8d6; }
 
 button, .download {
   display: inline-block;

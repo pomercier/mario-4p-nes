@@ -1,12 +1,6 @@
 "use strict";
 
-const originalSize = 40976;
-const patchSize = 36342;
-const originalHash = "0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea";
-const patchHash = "08c512ef8d7a1f3a04e93142c90d0e156c4e1b004a671eeab46f97ac00b74bd8";
-const outputHash = "93d390a353e0f72a3226ee3e6febbdadcd7ce5e27d70ded3f7af69d920df31dd";
 const input = document.querySelector("#rom-file");
-const localPatch = document.querySelector("#patch-file");
 const choose = document.querySelector("#choose");
 const dropZone = document.querySelector("#drop-zone");
 const status = document.querySelector("#status");
@@ -23,29 +17,26 @@ function showStatus(message, state = "") {
   status.dataset.state = state;
 }
 
-async function loadPatch() {
-  const file = localPatch.files[0];
-  let bytes;
-  if (file) {
-    bytes = file.size === patchSize ? await file.arrayBuffer() : null;
-  } else {
-    const unavailable = "The public V70 patch is unavailable. Use a local V70 patch if you have one.";
-    let response;
-    try {
-      response = await fetch("./Mario_4P.xdelta", {
-        credentials: "omit",
-        redirect: "error",
-      });
-    } catch {
-      throw new Error(unavailable);
-    }
-    if (!response.ok) throw new Error(unavailable);
-    bytes = await response.arrayBuffer();
+async function fetchDistributionFile(path, error) {
+  try {
+    const response = await fetch(path, { credentials: "omit", redirect: "error" });
+    if (response.ok) return response;
+  } catch {
+    throw new Error(error);
   }
-  if (!bytes || bytes.byteLength !== patchSize || await sha256(bytes) !== patchHash) {
-    throw new Error("The V70 patch failed its integrity check.");
+  throw new Error(error);
+}
+
+async function loadManifest() {
+  const response = await fetchDistributionFile("./release-manifest.json", "The release manifest is unavailable.");
+  const manifest = await response.json();
+  const entries = [manifest?.original, manifest?.patch, manifest?.output];
+  if (!entries.every((entry) => Number.isSafeInteger(entry?.size) && entry.size > 0 &&
+      /^[a-f0-9]{64}$/.test(entry.sha256)) ||
+      manifest.patch.name !== "Mario_4P.xdelta" || manifest.output.name !== "Mario_4P.nes") {
+    throw new Error("The release manifest is invalid.");
   }
-  return bytes;
+  return manifest;
 }
 
 async function convert(files) {
@@ -62,23 +53,27 @@ async function convert(files) {
 
   busy = true;
   choose.disabled = true;
-  localPatch.disabled = true;
   dropZone.setAttribute("aria-busy", "true");
   try {
     showStatus("Checking the original ROM…");
+    const manifest = await loadManifest();
     const file = files[0];
-    const original = file.size === originalSize ? await file.arrayBuffer() : null;
-    if (!original || await sha256(original) !== originalHash) {
+    const original = file.size === manifest.original.size ? await file.arrayBuffer() : null;
+    if (!original || await sha256(original) !== manifest.original.sha256) {
       showStatus("Incompatible ROM. Choose an unmodified Super Mario Bros. (World) iNES ROM with the expected SHA-256.", "error");
       return;
     }
 
-    showStatus("Loading the V70 patch…");
-    const patch = await loadPatch();
+    showStatus("Loading the Mario 4P patch…");
+    const response = await fetchDistributionFile(`./${manifest.patch.name}`, "The public patch is unavailable.");
+    const patch = await response.arrayBuffer();
+    if (patch.byteLength !== manifest.patch.size || await sha256(patch) !== manifest.patch.sha256) {
+      throw new Error("The patch failed its integrity check.");
+    }
     showStatus("Converting your ROM…");
     // SHA-256 validates all output bytes, including the VCDIFF windows.
     const output = VCDIFF.fromFile(new BinFile(patch)).apply(new BinFile(original), false)._u8array;
-    if (await sha256(output) !== outputHash) {
+    if (output.byteLength !== manifest.output.size || await sha256(output) !== manifest.output.sha256) {
       throw new Error("The converted ROM failed its SHA-256 check.");
     }
     download.href = URL.createObjectURL(new Blob([output], { type: "application/octet-stream" }));
@@ -89,14 +84,12 @@ async function convert(files) {
   } finally {
     busy = false;
     choose.disabled = false;
-    localPatch.disabled = false;
     dropZone.removeAttribute("aria-busy");
   }
 }
 
 if (globalThis.crypto?.subtle) {
   choose.disabled = false;
-  localPatch.disabled = false;
   choose.addEventListener("click", () => input.click());
   input.addEventListener("change", () => {
     void convert(Array.from(input.files));
