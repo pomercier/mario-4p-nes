@@ -1,4 +1,4 @@
-# Mario 4P
+# Mario 1 NES - 4 Players
 
 **Four players. One screen. One Mushroom Kingdom.**
 
