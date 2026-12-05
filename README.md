@@ -60,7 +60,7 @@ Patch operations on Windows and macOS download and cache xdelta3 when needed. Do
 
 ## Hardware
 
-Mario 4P runs on original Nintendo NES hardware (NTSC, stock speed) with a compatible mapper-26 cartridge or flash cartridge. For one or two players, plug the controllers directly into the NES. For three or four players, a Nintendo Four Score is required. The maintainer reports a successful physical NES playtest. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the scope of that confirmation.
+Mario 1 NES - 4 Players runs on original Nintendo NES hardware (NTSC, stock speed) with a compatible mapper-26 cartridge or flash cartridge. For one or two players, plug the controllers directly into the NES. For three or four players, a Nintendo Four Score is required. The maintainer reports a successful physical NES playtest. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the scope of that confirmation.
 
 The Lua scripts under `tests/` cover solo behavior, frame timing, balance-platform rendering, the title menu and walking animations. They are used for emulator validation.
 
