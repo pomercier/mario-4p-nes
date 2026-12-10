@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from .builder import build_rom
 from .distribution import PATCH_NAME, ROM_NAME, build_products
 
 
@@ -15,6 +16,7 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--xdelta', action='store_true', help=f'Write only {PATCH_NAME}')
     modes.add_argument('--both', action='store_true', help=f'Write {ROM_NAME} and {PATCH_NAME}')
+    modes.add_argument('--character-select', action='store_true', help='Compatibility alias for the verified character-select build')
     parser.add_argument(
         '--output-dir',
         type=Path,
@@ -25,7 +27,8 @@ def main() -> None:
     args = parser.parse_args()
     original = args.original.resolve()
     destination = args.output_dir.resolve()
-    names = [] if args.xdelta else [ROM_NAME]
+    candidate_name = 'MARIO_4P_CHARACTER_SELECT_CANDIDATE.nes'
+    names = [] if args.xdelta else [candidate_name if args.character_select else ROM_NAME]
     if args.xdelta or args.both:
         names.append(PATCH_NAME)
     for name in names:
@@ -38,7 +41,10 @@ def main() -> None:
         destination.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix='.mario-4p-', dir=destination) as directory:
             work = Path(directory)
-            build_products(original, work, with_patch=args.xdelta or args.both)
+            if args.character_select:
+                build_rom(original, work / candidate_name, character_select=True)
+            else:
+                build_products(original, work, with_patch=args.xdelta or args.both)
             for name in names:
                 product = work / name
                 digest = sha256(product.read_bytes()).hexdigest()

@@ -44,6 +44,7 @@ def main():
     parser.add_argument('--workload',choices=['baseline','enemies'],default='baseline',
                         help='Workload used by benchmark_runtime.lua')
     parser.add_argument('--ppu',choices=['old','new'],default='old')
+    parser.add_argument('--fourscore',type=int,choices=[0,1],default=1)
     parser.add_argument('--pal',type=int,choices=[0,1],default=0)
     parser.add_argument('--timeout',type=float,default=60,
                         help='Maximum host seconds for a validation run (default: 60)')
@@ -57,13 +58,13 @@ def main():
         'rom':str(args.rom.resolve()),'rom_sha256':hashlib.sha256(args.rom.read_bytes()).hexdigest(),
         'script':str(args.script.resolve()),'script_sha256':hashlib.sha256(args.script.read_bytes()).hexdigest(),
         'players':args.players,'scenario':args.scenario,'workload':args.workload,
-        'ppu':args.ppu,'pal':args.pal,'frameskip':0,'overclock':False,'sprite_limit':True
+        'ppu':args.ppu,'pal':args.pal,'fourscore':args.fourscore,'frameskip':0,'overclock':False,'sprite_limit':True
     },indent=2)+'\n')
     profile=out / 'emulator-profile'
     profile.mkdir(exist_ok=True)
     (profile / 'fceux.cfg').write_text(
         'SDL.ShowFrameCount = 0\nSDL.ShowLagCount = 0\nSDL.InputDisplay = 0\n'
-        'SDL.FourScore = 1\nSDL.DisableSpriteLimit = 0\nSDL.Frameskip = 0\n'
+        f'SDL.FourScore = {args.fourscore}\nSDL.DisableSpriteLimit = 0\nSDL.Frameskip = 0\n'
         'SDL.PostRenderScanlines = 0\nSDL.VBlankScanlines = 0\nSDL.LuaScript = \n')
     event_path=out / 'events.txt'
     if event_path.exists(): event_path.unlink()
@@ -170,7 +171,7 @@ def main():
         env['AUDIT_PROFILE']=str(out/'profile-points.lua')
     cmd = ['fceux', '--no-config', '1', '--sound', '0', '--pal', str(args.pal),
            '--newppu',str(int(args.ppu=='new')),
-           '--frameskip', '0', '--fourscore', '1', '--loadlua', str(args.script.resolve()),
+           '--frameskip', '0', '--fourscore', str(args.fourscore), '--loadlua', str(args.script.resolve()),
            str(args.rom.resolve())]
     returncode = run_emulator(cmd, env=env, out=out, timeout=args.timeout,
                               stall_timeout=args.stall_timeout)

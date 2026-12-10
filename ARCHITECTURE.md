@@ -24,11 +24,12 @@ uses xdelta3 only after a successful assembly and checks its decode.
 | Native cartridge relocation rules | [original_cartridge.py](src/original_cartridge.py), [native_relocations.py](src/native_relocations.py) |
 | Character graphics and CHR layouts | [character_graphics.py](src/character_graphics.py), [chr_layout.py](src/chr_layout.py) |
 | Resident rendering, physics and score workers | [wram_link.py](src/mario4p/wram_link.py), [wram_pairb.py](src/wram_pairb.py) |
+| Character selection, controller and HUD bindings | [character_select.py](src/mario4p/character_select.py), [character_selection.asm](src/character_selection.asm), [character_selection_hud.asm](src/character_selection_hud.asm) |
 | Checksums and Web release staging | [prepare_release.py](tools/prepare_release.py), [check_repository.py](tools/check_repository.py) |
 
 ## Mapper and timing
 
-VRC6b maps eight 8 KiB PRG banks. Banks 4 and 5 hold the main program in
+The base VRC6b engine maps eight 8 KiB PRG banks; v1.1.0 expands PRG to sixteen 8 KiB banks for the character selector, with the native fixed bank mirrored at the end. Banks 4 and 5 hold the main program in
 the lower CPU windows. Bank 6 is the ordinary switchable bank at
 `$C000`. Banks 1–3 share that window for player and graphics workers.
 Bank 7 is fixed at `$E000`. Cartridge WRAM spans `$6000–$7FFF` and holds

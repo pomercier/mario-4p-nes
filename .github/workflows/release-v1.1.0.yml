@@ -1,0 +1,43 @@
+name: Publish verified v1.1.0 patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/release-manifest.json
+      - .github/workflows/release-v1.1.0.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mario4p-release-v1.1.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify patch and release metadata
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.check_repository import check_release
+          patch = Path('docs/Mario_4P.xdelta').read_bytes()
+          manifest = Path('docs/release-manifest.json').read_bytes()
+          checksums = Path('SHA256SUMS.txt').read_bytes()
+          check_release(patch, manifest, checksums)
+          assert json.loads(manifest)['output']['sha256'] == '2392d8157fd6afecdc0da028de675b970efc16c8a149c6e004f020ea5cf8b9f3'
+          PY
+      - name: Create release without distributing a ROM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            echo 'Release already exists. No existing release will be overwritten.'
+            exit 0
+          fi
+          gh release create v1.1.0 docs/Mario_4P.xdelta SHA256SUMS.txt docs/release-manifest.json \
+            --target "$GITHUB_SHA" --title "Mario 4P NES v1.1.0 — Character selection" \
+            --notes-file CHANGELOG.md --latest

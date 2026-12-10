@@ -1,17 +1,7 @@
 # Engine & validation
 
-## Four controllers, one world
+The v1.1.0 selector binds physical controllers to unique character identities before starting the native engine. Scores, coins, lives, poses and projectiles belong to those identities; the camera, world, enemies and platforms remain shared. The new HUD filters unselected characters, and the timer and bonus use the active party.
 
-Each controller drives its own character. Movement, collision rectangles, fireballs, score, and lives belong to individual players. The camera, enemies, platforms, and level transitions are shared. The engine reuses the original gameplay routines for common world events and uses player-specific storage for concurrent actions.
-
-The renderer selects character art through the mapper and schedules sprites within the NES scanline limit. Tests run at native NTSC speed with frameskip and overclocking disabled.
-
-## What playtesting covers
-
-- Solo replays against the unmodified game compare movement, transitions, and audio.
-- Recorded four-controller sequences replay from cold boot and verify that all selected players appear at level transitions.
-- Targeted fixtures check projectiles, pickups, moving platforms, and simultaneous inputs. Timed scenarios compare the resulting player and world states.
-
-Current checks focus on how linked balance lifts respond when players occupy opposite platforms and on frame timing in crowded four-player scenes. Verification on the original console remains pending.
+See [architecture and source responsibilities](../ARCHITECTURE.md) and the [v1.1.0 hardware and automated validation record](HARDWARE_VALIDATION.md). Timing tests preserve the stock NTSC clock and sprite limit.
 
 [Hardware & controls](../HARDWARE.md) · [Back to Mario 4P](../README.md)

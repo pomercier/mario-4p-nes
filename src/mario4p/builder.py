@@ -12,7 +12,7 @@ from .toolchain import require_assembler
 ORIGINAL_SHA256 = '0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea'
 
 
-def build_rom(original: Path, output: Path) -> None:
+def build_rom(original: Path, output: Path, *, character_select: bool = True) -> None:
     """Assemble and atomically write a verified ROM image."""
     original = original.resolve()
     output = output.resolve()
@@ -39,5 +39,10 @@ def build_rom(original: Path, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='.assembly-', dir=output.parent) as directory:
         staged = Path(directory) / output.name
-        staged.write_bytes(link_rom(cartridge, staged, assembler))
+        image = link_rom(cartridge, staged, assembler)
+        if character_select:
+            from .character_select import install_character_select
+
+            image = install_character_select(image, staged, assembler)
+        staged.write_bytes(image)
         staged.replace(output)

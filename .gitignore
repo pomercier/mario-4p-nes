@@ -11,7 +11,10 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/source-checks.yml
+!/.github/workflows/platform-checks.yml
+!/.github/workflows/release-v1.1.0.yml
 !/CHANGELOG.md
+!/HARDWARE.md
 !/PROJECT_MAP.md
 !/ROADMAP.md
 !/docs/
@@ -25,6 +28,7 @@
 !/docs/validation.md
 !/docs/ENGINE_ARCHITECTURE.md
 !/docs/HARDWARE_VALIDATION.md
+!/docs/engine.md
 !/docs/MECHANICS_REGISTRY.json
 !/docs/frame-timing.csv
 !/docs/media/
@@ -34,6 +38,10 @@
 !/docs/media/cadence.png
 !/docs/media/engine.png
 !/docs/media/projectile-flow.gif
+!/docs/media/mario-4p-cover.png
+!/docs/media/online-patcher.svg
+!/docs/media/gameplay/
+!/docs/media/gameplay/*.png
 !/src/
 !/tests/
 !/tools/

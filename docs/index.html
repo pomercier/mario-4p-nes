@@ -5,41 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Mario 4P — Online ROM Patcher</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Play Mario 1 on NES with up to four players. Verify and patch your original USA Rev 1 ROM locally in your browser.">
+  <title>Mario 4P NES — Four players. One screen.</title>
   <link rel="stylesheet" href="./patcher.css">
   <script defer src="./vendor/rom-patcher/BinFile.js"></script>
   <script defer src="./vendor/rom-patcher/RomPatcher.format.vcdiff.js"></script>
   <script defer src="./patcher.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <p class="platform">NES <span>•</span> FOUR SCORE</p>
-      <h1>Mario <span>4P</span></h1>
-      <p class="intro">Play Super Mario Bros. with up to four players. Start with a compatible original NES ROM.</p>
-      <ul class="players" aria-label="Playable characters">
-        <li>Mario</li>
-        <li>Luigi</li>
-        <li>Toad</li>
-        <li>Peach</li>
-      </ul>
-    </header>
-    <section class="converter" aria-labelledby="converter-title">
-      <h2 id="converter-title">Online ROM Patcher</h2>
-      <div id="drop-zone" class="slot">
-        <button id="choose" type="button" disabled>Choose original ROM</button>
-        <input id="rom-file" type="file" hidden>
-        <p>Or drag and drop your ROM here</p>
+  <nav><a class="brand" href="#top">MARIO<span>4P</span> / NES</a><div><a href="#play">Play</a><a href="#gallery">Gameplay</a><a href="https://github.com/pomercier/mario-4p-nes">GitHub ↗</a></div></nav>
+  <main id="top">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live"></span> V1.1.0 · REAL NES PLAYTESTED</p>
+        <h1>Four players.<br><span>One screen.</span></h1>
+        <p>Choose Mario, Luigi, Toad or Peach. Play Super Mario Bros. together on stock NTSC NES hardware.</p>
+        <ul class="players" aria-label="Playable characters"><li>Mario</li><li>Luigi</li><li>Toad</li><li>Peach</li></ul>
+        <a class="primary" href="#play">Get the patcher ↓</a>
       </div>
-      <p id="status" role="status" aria-live="polite">Your ROM stays in this browser.</p>
-      <a id="download" class="download" download="Mario_4P.nes" hidden>Download Mario_4P.nes</a>
-      <noscript>This patcher requires JavaScript to verify and convert your ROM.</noscript>
+      <div class="hero-media"><img src="./media/gameplay/world-1-1-four-players.png" alt="Four characters in World 1-1, captured in FCEUX"><div class="screen-caption">WORLD 1–1 <span>● 4 PLAYER CO-OP</span></div></div>
+    </header>
+    <section class="stats" aria-label="Verified release statistics">
+      <div><strong>64/64</strong><small>Player permutations</small></div>
+      <div><strong>420</strong><small>Controller checks</small></div>
+      <div><strong>810</strong><small>Timing scenarios</small></div>
+      <div><strong>0</strong><small>Missed updates in suite</small></div>
     </section>
-    <footer>
-      <a href="https://github.com/pomercier/mario-4p-nes">Project on GitHub</a>
-      <a href="./vendor/rom-patcher/README.md">Third-party licenses</a>
-    </footer>
+    <section id="play" class="patch-grid">
+      <div class="converter" aria-labelledby="converter-title">
+        <p class="eyebrow">01 / BUILD YOUR GAME</p>
+        <h2 id="converter-title">Online ROM patcher</h2>
+        <div id="drop-zone" class="slot">
+          <span class="drop-icon" aria-hidden="true">↓</span>
+          <button id="choose" type="button" disabled>Choose original ROM</button>
+          <input id="rom-file" type="file" accept=".nes" hidden>
+          <p>or drag and drop your .nes file here</p>
+        </div>
+        <p id="status" role="status" aria-live="polite">Your ROM stays in this browser.</p>
+        <a id="download" class="download" download="Mario_4P.nes" hidden>Download Mario_4P.nes</a>
+        <noscript>This patcher requires JavaScript to verify and convert your ROM.</noscript>
+        <p class="privacy">LOCAL PROCESSING · NO ACCOUNT · NO UPLOAD</p>
+      </div>
+      <aside class="requirements">
+        <p class="eyebrow">02 / REQUIRED INPUT</p>
+        <h2>Original USA Rev 1 ROM</h2>
+        <p>Supply an unmodified <strong>Super Mario Bros. (USA) (Rev 1)</strong> NES ROM with its original iNES header. 40,976 bytes. The checksum is authoritative even if your filename differs.</p>
+        <label>REQUIRED ORIGINAL SHA-256</label>
+        <code class="hash">0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea</code>
+        <label>VERIFIED OUTPUT SHA-256</label>
+        <code class="hash">2392d8157fd6afecdc0da028de675b970efc16c8a149c6e004f020ea5cf8b9f3</code>
+        <a class="secondary" href="./Mario_4P.xdelta" download>Download Xdelta instead ↗</a>
+      </aside>
+    </section>
+    <section id="gallery">
+      <p class="eyebrow">03 / IN GAME</p><h2>Meet the party</h2>
+      <div class="gallery">
+        <figure><img src="./media/gameplay/character-select-v1.1.png" alt="Character selection with four confirmed players"><figcaption>Character selection · v1.1.0</figcaption></figure>
+        <figure><img src="./media/gameplay/title-four-players.png" alt="Four-player title screen"><figcaption>Title screen · Release 1</figcaption></figure>
+        <figure><img src="./media/gameplay/toad-solo-v1.1.png" alt="Solo Toad with individual HUD"><figcaption>Solo Toad · v1.1.0</figcaption></figure>
+      </div>
+      <div class="gallery forms">
+        <figure><img src="./media/gameplay/mario-three-forms.png" alt="Mario Small, Super and Fire"><figcaption>Mario</figcaption></figure>
+        <figure><img src="./media/gameplay/luigi-three-forms.png" alt="Luigi Small, Super and Fire"><figcaption>Luigi</figcaption></figure>
+        <figure><img src="./media/gameplay/toad-three-forms.png" alt="Toad Small, Super and Fire"><figcaption>Toad</figcaption></figure>
+        <figure><img src="./media/gameplay/peach-three-forms.png" alt="Peach Small, Super and Fire"><figcaption>Peach</figcaption></figure>
+      </div>
+      <p class="note">FCEUX gameplay captures. Forms and earlier gallery screenshots are from Release 1.</p>
+    </section>
+    <section class="hardware"><div><p class="eyebrow">04 / REAL HARDWARE</p><h2>Made for the NES</h2><p>Stock NTSC clock · VRC6b mapper 26 · original sprite limit. Four Score optional for 1–2 players and required for 3–4.</p></div><a class="secondary" href="https://github.com/pomercier/mario-4p-nes">Explore the source ↗</a></section>
+    <footer><span>Unofficial project · No game ROM included</span><a href="https://github.com/pomercier/mario-4p-nes/blob/main/SHA256SUMS.txt">Checksums</a><a href="./vendor/rom-patcher/README.md">Third-party notices</a></footer>
   </main>
 </body>
 </html>

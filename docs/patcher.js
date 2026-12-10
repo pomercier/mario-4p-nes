@@ -19,7 +19,7 @@ function showStatus(message, state = "") {
 
 async function fetchDistributionFile(path, error) {
   try {
-    const response = await fetch(path, { credentials: "omit", redirect: "error" });
+    const response = await fetch(path, { credentials: "omit", redirect: "error", cache: "no-cache" });
     if (response.ok) return response;
   } catch {
     throw new Error(error);
@@ -60,7 +60,7 @@ async function convert(files) {
     const file = files[0];
     const original = file.size === manifest.original.size ? await file.arrayBuffer() : null;
     if (!original || await sha256(original) !== manifest.original.sha256) {
-      showStatus("Incompatible ROM. Choose an unmodified Super Mario Bros. (World) iNES ROM with the expected SHA-256.", "error");
+      showStatus("Incompatible ROM. Choose an unmodified Super Mario Bros. (USA) (Rev 1) iNES ROM with the expected SHA-256.", "error");
       return;
     }
 

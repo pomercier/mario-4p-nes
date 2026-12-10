@@ -1,48 +1,80 @@
-# Mario 1 NES - 4 Players
+<div align="center">
 
-**Four players. One screen. One Mushroom Kingdom.**
+![Mario 4P cover](docs/media/mario-4p-cover.png)
 
-Play the original Super Mario Bros. levels side by side as Mario, Luigi, Toad, and Peach. Everyone has their own controller, lives, and power-ups.
+# Mario 1 NES — 4 Players
 
-[![Play in 4 Players — open the online ROM patcher](docs/media/online-patcher.svg)](https://pomercier.github.io/mario-4p-nes/)
+**Four players. One screen. Original NES hardware.**
 
-**[Play in 4 Players — Online ROM Patcher](https://pomercier.github.io/mario-4p-nes/)** · [Download the Xdelta patch](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta) · [Build from source](#build-from-source)
+![Release](https://img.shields.io/badge/release-v1.1.0-ffcc55?style=for-the-badge)
+![NES](https://img.shields.io/badge/NTSC-NES-8c7af5?style=for-the-badge)
+![Validation](https://img.shields.io/badge/FCEUX-64%2F64%20permutations-52b788?style=for-the-badge)
+![Hardware](https://img.shields.io/badge/Real%20NES-maintainer%20tested-52b788?style=for-the-badge)
 
-**Original Nintendo NES support.** The Nintendo Four Score is optional for one or two players and required for three or four players.
+[**PLAY — ONLINE ROM PATCHER**](https://pomercier.github.io/mario-4p-nes/) · [**DOWNLOAD XDELTA**](docs/Mario_4P.xdelta) · [**BUILD FROM SOURCE**](#build-from-source)
 
-## Get your four-player ROM
+</div>
 
-1. Open the [online ROM patcher](https://pomercier.github.io/mario-4p-nes/).
-2. Choose or drop your compatible original Super Mario Bros. NES ROM. The patcher checks its SHA-256.
-3. Download `Mario_4P.nes` and load it with a compatible emulator or cartridge setup.
+## The whole party is invited
 
-The converter runs in your browser. Your ROM stays on your device, and there is no account to create.
+Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Peach. Choose any unique character for each controller. Each player has their own score, coins, lives, power-ups and projectiles.
 
-## Gameplay
+| Player selection — v1.1.0 | Gameplay — original NES engine |
+| :---: | :---: |
+| ![All four characters selected in reverse controller order](docs/media/gameplay/character-select-v1.1.png) | ![All four characters in World 1-1](docs/media/gameplay/world-1-1-four-players.png) |
 
-| Four-player title screen | World 1-1 in motion |
+| Features | Validation |
 | --- | --- |
-| ![Title screen with four players selected](docs/media/gameplay/title-four-players.png) | ![All four characters moving in World 1-1](docs/media/gameplay/world-1-1-four-players.png) |
+| 1–4 simultaneous players and unique character selection | **64/64** ordered assignments in both FCEUX PPU modes |
+| Individual scores, coins and lives | **420** active-controller checks including pause and resume |
+| Small, Super and Fire forms | **16/16** solo and two-player assignments without Four Score |
+| Stock NTSC speed, original sprite limit | **810** timing scenarios, zero missed updates |
+| Four Score optional for 1–2, required for 3–4 | **768** controlled time-bonus awards; no absent-player credit |
+| Compatible mapper-26 cartridge or flash cartridge | Latest build playtested on a real NES by the maintainer |
 
-| Mario | Luigi |
-| --- | --- |
-| ![Mario in Small, Super and Fire forms](docs/media/gameplay/mario-three-forms.png) | ![Luigi in Small, Super and Fire forms](docs/media/gameplay/luigi-three-forms.png) |
-| **Toad** | **Peach** |
-| ![Toad in Small, Super and Fire forms](docs/media/gameplay/toad-three-forms.png) | ![Peach in Small, Super and Fire forms](docs/media/gameplay/peach-three-forms.png) |
+## Get the game
 
-Screenshots captured in FCEUX from Release 1. The power-up forms were set for the captures.
+**You must supply an original, unmodified Super Mario Bros. (USA) (Rev 1) NES ROM**, with its 16-byte iNES header (40,976 bytes). Catalog filenames may differ; the SHA-256 is authoritative. No ROM is included.
 
-## Patch offline
+Required original SHA-256:
 
-Download [`Mario_4P.xdelta`](https://github.com/pomercier/mario-4p-nes/releases/latest/download/Mario_4P.xdelta) into the repository root and run:
-
-```sh
-python3 tools/apply_patch.py original.nes
+```text
+0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea
 ```
 
-## Build from Source
+1. Open the [online ROM patcher](https://pomercier.github.io/mario-4p-nes/).
+2. Choose or drop your original ROM. Its exact checksum is verified.
+3. Download the verified `Mario_4P.nes`, ready for a compatible emulator or cartridge setup.
 
-With Python 3.10 or later, run from the repository root. On Windows, replace `python3` with `py -3` in these commands and in the offline patching command.
+The converter runs locally in your browser. Your ROM is never uploaded.
+
+## Gameplay gallery
+
+| Four-player title screen | World 1-1 |
+| :---: | :---: |
+| ![Title screen](docs/media/gameplay/title-four-players.png) | ![Four players moving](docs/media/gameplay/world-1-1-four-players.png) |
+
+| Mario | Luigi |
+| :---: | :---: |
+| ![Mario forms](docs/media/gameplay/mario-three-forms.png) | ![Luigi forms](docs/media/gameplay/luigi-three-forms.png) |
+| **Toad** | **Peach** |
+| ![Toad forms](docs/media/gameplay/toad-three-forms.png) | ![Peach forms](docs/media/gameplay/peach-three-forms.png) |
+
+Original gallery captures from Release 1 in FCEUX; power-up forms were set for the captures. The new selection and [solo Toad HUD capture](docs/media/gameplay/toad-solo-v1.1.png) are from v1.1.0.
+
+## Offline patch
+
+Download [Mario_4P.xdelta](docs/Mario_4P.xdelta). This cumulative patch applies directly to the **original, unmodified ROM**, not an older Mario 4P ROM.
+
+```sh
+python3 tools/apply_patch.py original.nes --patch docs/Mario_4P.xdelta
+```
+
+Alternatively apply it using xdelta3. The input and output SHA-256 values must match [SHA256SUMS.txt](SHA256SUMS.txt).
+
+## Build from source
+
+Clone this repository and supply your own verified original ROM. Python 3.10+ is required; the builder prepares missing tools as needed. No previous ROM hack, extracted asset pack, or earlier patch is needed.
 
 ```sh
 python3 build.py original.nes
@@ -50,18 +82,28 @@ python3 build.py original.nes --xdelta
 python3 build.py original.nes --both
 ```
 
-Use `--output-dir` to choose the destination. The modes produce the ROM, the cumulative patch, or both. The builder checks the original cartridge SHA-256 before assembly.
+The default build now includes character selection and all v1.1.0 corrections. Specify `--output-dir` to choose a destination.
 
-- **Windows** — missing ASM6f is downloaded from the [upstream release](https://github.com/freem/asm6f/releases/tag/v1.6_f03) and cached for your account.
-- **macOS** — the builder compiles the bundled ASM6f source on Intel and Apple silicon. If Apple Command Line Tools are missing, finish the macOS installation prompt and rerun the build.
-- **Linux** — the builder compiles the bundled ASM6f source. On CachyOS, Arch, Debian, Ubuntu and Fedora, it uses the system package manager for a missing C compiler or xdelta3. This can require network access and `sudo`.
+- **Windows:** replace `python3` with `py -3`. Missing ASM6f is downloaded from its pinned upstream release.
+- **macOS:** the builder compiles bundled ASM6f source with the system C compiler. Install Command Line Tools if prompted.
+- **Linux:** the builder compiles bundled ASM6f; supported distributions can provision missing C tools and xdelta3. Package installation may require network access and sudo.
+- **Patch generation:** xdelta3 is prepared when needed. Downloaded archives are checksum-pinned. Each patch is independently decoded and its output verified.
 
-Patch operations on Windows and macOS download and cache xdelta3 when needed. Downloaded archives are checked against pinned SHA-256 hashes. The default ROM build uses ASM6f only. Release 1 used xdelta3 3.2.2.
+| Artifact | SHA-256 |
+| --- | --- |
+| Original ROM | `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea` |
+| Mario_4P.xdelta | `45e90784baf78c5e7fa53e1f49e0fb67abdb379c8b5b7b8d61a348d976e5b975` |
+| Mario_4P.nes | `2392d8157fd6afecdc0da028de675b970efc16c8a149c6e004f020ea5cf8b9f3` |
 
-## Hardware
+## Developer resources
 
-Mario 1 NES - 4 Players runs on original Nintendo NES hardware (NTSC, stock speed) with a compatible mapper-26 cartridge or flash cartridge. For one or two players, plug the controllers directly into the NES. For three or four players, a Nintendo Four Score is required. The maintainer reports a successful physical NES playtest. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the scope of that confirmation.
+![Engine architecture](docs/media/engine.png)
 
-The Lua scripts under `tests/` cover solo behavior, frame timing, balance-platform rendering, the title menu and walking animations. They are used for emulator validation.
+- [Architecture and source map](ARCHITECTURE.md)
+- [Validation and real NES hardware](docs/HARDWARE_VALIDATION.md)
+- [Controls and hardware](HARDWARE.md)
+- [Changelog](CHANGELOG.md)
+- [Checksums](SHA256SUMS.txt)
+- [Contributing](CONTRIBUTING.md) · [Credits and rights](LEGAL.md)
 
-[SHA-256 checksums](SHA256SUMS.txt) · [Controls](HARDWARE.md) · [Architecture](ARCHITECTURE.md) · [Physical NES checklist](docs/HARDWARE_VALIDATION.md) · [Credits and rights](LEGAL.md) · [Browser decoder notices](docs/vendor/rom-patcher/README.md)
+Unofficial project, independent of Nintendo. Original game images are not distributed.
