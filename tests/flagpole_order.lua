@@ -14,6 +14,7 @@ local coins = {0x75E, 0x75F, 0x1B0, 0x1B1}
 local scores = {0x7DD, 0x7E3, 0x7CB, 0x7D1}
 local maxPorts = tonumber(os.getenv('SELECTOR_MAX_PORTS') or '4')
 local nextLevel = os.getenv('FLAG_NEXT_LEVEL') == '1'
+local capture = os.getenv('FLAG_CAPTURE') == '1'
 
 local function log(message)
     events:write(message .. '\n')
@@ -200,10 +201,10 @@ end
 
 local phaseHashes = {
     [3] = {
-        [0] = {258277381,2142197343}, [1] = {2981720431,3230308793}, [2] = {2640541039,2889129401},
+        [0] = {2248964824,563564415}, [1] = {765286750,1522156776}, [2] = {1324266590,4062469096},
     },
     [4] = {
-        [0] = {107649424,3162308240}, [1] = {1329292111,2328956575}, [2] = {1017667491,2122352371},
+        [0] = {3154336245,1045751019}, [1] = {3991962412,785691985}, [2] = {2788205300,3948194841},
     },
 }
 local liveCase, form, active, lastY, lastFrame, phaseSeen, descents
@@ -223,7 +224,7 @@ memory.registerexec(0xFF44,function()
                 descents[actor]=descents[actor]+1
                 if actor>=3 then
                     local bank=rb(0x1C6+actor-3)
-                    local first=(actor==3 and 8 or 72)+(form==0 and 20 or 8)+(form==2 and 26 or 0)
+                    local first=(actor==3 and 0 or 64)+2*form
                     local phase=bank-first+1
                     assert(phase==1 or phase==2,tag..' invalid flag pose '..bank)
                     local tile=rb(0x6246+actor-3)
@@ -270,6 +271,9 @@ local function run(choices)
             end
             if (label=='3' or label=='4' or label=='3-4') and f==12 then shot('flag-'..label..'-'..kind..'-phase1') end
             if (label=='3' or label=='4' or label=='3-4') and f==20 then shot('flag-'..label..'-'..kind..'-phase2') end
+            if capture and f<=65 then
+                shot(string.format('anim-%s-%d-%03d',label,kind,f))
+            end
             if finished then success=true;break end
         end
         active=false
@@ -298,7 +302,12 @@ local function walk(n,choices,used)
     end
 end
 emu.speedmode('maximum')
-for count=1,maxPorts do walk(count,{},{});end
-assert(cases==(maxPorts==4 and 192 or 48))
+if capture then
+    -- Focused visual evidence: one actual descent for each character/form.
+    run({3});run({4});assert(cases==6)
+else
+    for count=1,maxPorts do walk(count,{},{});end
+    assert(cases==(maxPorts==4 and 192 or 48))
+end
 log('flag_cases='..cases..' extra_actor_cases='..extraCases..' CHR_observations='..observed..' next_screens='..nextScreens..' portrait_frames='..portraitFrames)
 log('complete');events:close();emu.pause();while true do emu.frameadvance() end

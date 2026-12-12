@@ -492,6 +492,18 @@ SelectedLives:
     climb_site = bytes.fromhex('a005b556f0de20f1f24ccdf2')
     replace(7, 0xF2A2, climb_site, bytes.fromhex('4c86b0').ljust(len(climb_site), b'\xea'))
 
+    # Map flag-only markers before the native sprite renderer consumes
+    # its original climb geometry. The normal mapper is cycle-identical.
+    bind_source = f"FlagPoseAttributes = ${hud_labels['FlagPoseAttributes']:04X}\n"
+    bind_source += (SOURCE_ROOT / 'flag_pose_bind.asm').read_text(encoding='ascii')
+    bind_labels = {}
+    bind = assemble_code('flag-pose-bind', bind_source, bind_labels)
+    if bind_labels['NormalPose'] != 0xF7C4 or bind_labels['RemapBaseBank'] != 0xF7E7:
+        raise ValueError('Unexpected flag mapper linkage.')
+    replace(7, 0xF7B7, bytes.fromhex(
+        'bd5d044a4a4ac91a9002a9178500b5e5c902d010bd1107f004a91a8500'
+        'a50018691a8500a500187de7f79dc60160b0c00848'), bind)
+
     # Intermission portraits use the neutral palette. Keep the native
     # form-dependent palette writer (and its cache) for active gameplay.
     portrait_palette = assemble_code('portrait-palette',

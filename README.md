@@ -6,7 +6,7 @@
 
 **Four players. One screen. Original NES hardware.**
 
-![Release](https://img.shields.io/badge/release-v1.1.2-ffcc55?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-v1.1.3-ffcc55?style=for-the-badge)
 ![NES](https://img.shields.io/badge/NTSC-NES-8c7af5?style=for-the-badge)
 ![Validation](https://img.shields.io/badge/FCEUX-64%2F64%20permutations-52b788?style=for-the-badge)
 ![Hardware](https://img.shields.io/badge/Stock%20NES-hardware%20target-52b788?style=for-the-badge)
@@ -15,12 +15,19 @@
 
 </div>
 
-## v1.1.2 — Controller-ordered display and flagpole animation
+## v1.1.3 — Redesigned flagpole animations
+
+Toad and Peach now lean into the pole, grip it with their hands and bend their legs into a seated climbing posture. Each character has two dedicated frames for **Small, Super and Fire** forms. Native collision, flag descent and level progression are unchanged.
+
+| Toad — Small / Super / Fire | Peach — Small / Super / Fire |
+| :---: | :---: |
+| ![Toad's new flagpole descent](docs/media/gameplay/flag-toad-v1.1.3.gif) | ![Peach's new flagpole descent](docs/media/gameplay/flag-peach-v1.1.3.gif) |
+
+Actual FCEUX captures from v1.1.3, at half speed for visibility.
 
 - **Player HUD:** labels, scores and coins follow physical controller order, regardless of the character selected. Unselected fields stay blank.
-- **Life screens:** portraits and life counters use the same order. Dedicated CHR banks and neutral portrait palettes keep every visible frame stable, including after Fire-form deaths and native level transitions.
-- **Flagpoles:** Toad and Peach use two distinct climbing poses in Small, Super and Fire forms.
-- All earlier vine and Spiny fixes remain included. Hardware retest of this new build is pending.
+- **Life screens:** portraits and life counters use the same order. Dedicated CHR banks and neutral portrait palettes keep visible frames stable.
+- All earlier vine, Spiny and pause fixes remain included. Physical retest of v1.1.3 is pending.
 
 | Reversed controller order — in game | Reversed controller order — lives |
 | :---: | :---: |
@@ -41,7 +48,7 @@ Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Pe
 | Small, Super and Fire forms; animated flag descent | **16/16** solo and two-player assignments without Four Score |
 | Stock NTSC speed, original sprite limit | **810** timing scenarios, zero missed updates |
 | Four Score optional for 1–2, required for 3–4 | **768** controlled time-bonus awards; no absent-player credit |
-| Compatible mapper-26 cartridge or flash cartridge | v1.1.2 emulator-validated; physical retest pending |
+| Compatible mapper-26 cartridge or flash cartridge | v1.1.3 emulator-validated; physical retest pending |
 
 ## Get the game
 
@@ -93,7 +100,7 @@ python3 build.py original.nes --xdelta
 python3 build.py original.nes --both
 ```
 
-The default build now includes character selection and all v1.1.2 corrections. Specify `--output-dir` to choose a destination.
+The default build now includes character selection and all v1.1.3 corrections. Specify `--output-dir` to choose a destination.
 
 - **Windows:** replace `python3` with `py -3`. Missing ASM6f is downloaded from its pinned upstream release.
 - **macOS:** the builder compiles bundled ASM6f source with the system C compiler. Install Command Line Tools if prompted.
@@ -103,8 +110,8 @@ The default build now includes character selection and all v1.1.2 corrections. S
 | Artifact | SHA-256 |
 | --- | --- |
 | Original ROM | `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea` |
-| Mario_4P.xdelta | `41d813df0f9a53c721a60383c5adb13771b140bcf12d8242b1007489fc922c8a` |
-| Mario_4P.nes | `b16eb2771999bf3d073a9d256f4e00d6f54aa51d4c0da389389b90f1a20d38dd` |
+| Mario_4P.xdelta | `f2a0618104b4634e5e2beb45f45b13fd57ba0b375b26e2b0a43c26215def2cdf` |
+| Mario_4P.nes | `aa0c46aab861a315d4b7eef22025813e68dc5955a802fc1defda5a4f7d8f6ff9` |
 
 ## Developer resources
 

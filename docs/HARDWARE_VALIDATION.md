@@ -1,6 +1,42 @@
-# v1.1.2 validation record — 2026-12-12
+# v1.1.3 validation record — 2026-12-12
 
-The maintainer reported static Toad/Peach flagpole poses, identity-positioned HUD and life-screen fields, and intermittent portrait distortion on the NES. The latest build corrects presentation order without changing the native simulation identity. Physical retest of v1.1.2 remains pending.
+The maintainer requested a visual redesign of the Toad and Peach flagpole grip rather than upright climbing frames. The new images show bent legs and a semi-seated side view with two dedicated phases in each form. The native descent, OAM geometry and simulation remain in place. Physical NES retest is pending.
+
+Output SHA-256: `aa0c46aab861a315d4b7eef22025813e68dc5955a802fc1defda5a4f7d8f6ff9`.
+
+| Automated checks on v1.1.3 | Result |
+| --- | ---: |
+| Native flagpole descents (4 + 12 + 24 + 24 ordered parties, three forms, both PPUs; standard controllers) | 432 / 432 |
+| Actual mapped extra-character CHR samples | 26,316 correct |
+| Native flagpole-to-next-level transitions | 192 |
+| Selector, score / coins / HUD, controls and Fire-form death | 64 + 64 + 16 assignments |
+| Native time-bonus ownership | 768 awards |
+| Visible intermission portrait pixel comparisons | 318,129 |
+| Prior vine and Spiny regression | 64 + 64 + 16 assignments |
+| Matched stock-NTSC timing | 810 scenarios, zero missed updates |
+| Sampled frames / peak sampled CPU cycles | 220,210 / 29,760 |
+| Actor and world simulation traces | All ten timing suites match |
+| Original Mario solo replay | Byte-identical trace |
+
+[Toad actual descent](media/gameplay/flag-toad-v1.1.3.gif) · [Peach actual descent](media/gameplay/flag-peach-v1.1.3.gif). Each GIF is made from consecutive FCEUX frames of the exact cartridge, slowed for inspection. The capture run was repeated and all 390 source frames matched byte for byte.
+
+The sprite layout compiler allocates 252 of 256 1 KiB CHR banks before the two dedicated portrait banks at $FE/$FF. Four collision-safe layouts are available for each character. Fire-small walking, swimming, climbing, skidding and jumping combinations cannot be selected by the native form-dependent pose selector, so their art aliases the neutral small poses; the death and morph poses remain available. The new marker is resolved only for scripted flag contact and restores native climb geometry. The validation does not imply that the physical NES sprite limit is removed or that every level has been played through.
+
+## Reproduce v1.1.3
+
+```sh
+python3 build.py original.nes --both --output-dir build
+SELECTOR_FIXTURES=1 SELECTOR_DEATH_FORM=fire python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 4 --ppu old --script tests/character_selection.lua --timeout 220 --stall-timeout 35
+FLAG_NEXT_LEVEL=1 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 4 --ppu new --script tests/flagpole_order.lua --timeout 300 --stall-timeout 35
+FLAG_CAPTURE=1 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 4 --script tests/flagpole_order.lua --timeout 120 --stall-timeout 35
+SOLO_SELECTOR=1 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 1 --script tests/original_solo.lua
+```
+
+Repeat the selector and flagpole suites with the other PPU and `SELECTOR_MAX_PORTS=2 --players 2 --fourscore 0` for standard controllers. For the original solo comparison, run the same solo script with `SOLO_LAYOUT=original` against the original ROM and compare `solo.csv`. As in v1.1.2, the cumulative Xdelta, source-only build and independent Web decoder reproduce the same output SHA-256.
+
+## v1.1.2 validation record — 2026-12-12
+
+The maintainer reported static Toad/Peach flagpole poses, identity-positioned HUD and life-screen fields, and intermittent portrait distortion on the NES. That build corrects presentation order without changing the native simulation identity. Physical retest of v1.1.2 remains pending.
 
 Output SHA-256: `b16eb2771999bf3d073a9d256f4e00d6f54aa51d4c0da389389b90f1a20d38dd`.
 
@@ -24,7 +60,7 @@ The flagpole fixture uses the native World 1-1 area loader at a checkpoint just 
 
 The tests are not a complete campaign replay or a physical hardware certification. The NES eight-sprites-per-scanline limit and stock NTSC clock are retained.
 
-## Reproduce v1.1.2
+### Reproduce v1.1.2
 
 ```sh
 python3 build.py original.nes --output-dir build

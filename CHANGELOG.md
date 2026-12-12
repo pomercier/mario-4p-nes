@@ -1,5 +1,14 @@
 # Release notes
 
+## v1.1.3 — Dedicated seated flagpole grips (2026-12-12)
+
+- Redraw Small, Super and Fire flagpole frames for Toad and Peach: seated posture, bent knees, alternating hands and feet.
+- Bind the twelve new frames only during native scripted descent. Preserve normal movement, score ownership, level transitions and the stock NES sprite limit.
+- Keep four collision-safe CHR layouts per character and both static portrait banks; alias unreachable Fire-small movement art without removing reachable poses.
+- Retain ordered HUD and portraits, pause, warp-vine and Spiny corrections.
+- Validate 432 flag descents, 26,316 mapped CHR observations, 192 next-level transitions, all ordered player assignments and 810 stock-clock timing scenarios without missed updates.
+- Publish actual emulator animation captures and a cumulative Xdelta for the unmodified original USA Rev 1 ROM. Physical retest pending.
+
 ## v1.1.2 — Ordered HUD, stable portraits and flagpole animation (2026-12-12)
 
 - Bind HUD destinations to physical controller order while preserving native character-owned scores and coins.

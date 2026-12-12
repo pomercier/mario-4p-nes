@@ -11,6 +11,6 @@ Choose the number of players at the title screen. Move the character cursor usin
 
 In game, D-pad moves, A jumps, B runs or throws fireballs in Fire form, and Start pauses/resumes. Each controller controls the character it selected.
 
-Physical NES feedback on v1.1.0 revealed the World 4-2 vine and World 4-1 Spiny defects corrected in v1.1.1. v1.1.2 additionally corrects controller-ordered displays, portraits and flagpole animation. The latest build is emulator-validated; physical retest is pending. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the exact scope.
+Physical NES feedback on v1.1.0 revealed the World 4-2 vine and World 4-1 Spiny defects corrected in v1.1.1. v1.1.2 additionally corrects controller-ordered displays and portraits. v1.1.3 redesigns the extra characters’ flagpole grip in all forms. The latest build is emulator-validated; physical retest is pending. See the [hardware test record](docs/HARDWARE_VALIDATION.md) for the exact scope.
 
 [Back to Mario 4P](README.md)

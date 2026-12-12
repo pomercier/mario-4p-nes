@@ -74,3 +74,42 @@ SelectedTimerFallback:
     JMP $B6A1
 @finish:
     JMP $B710
+
+; Called only for pose IDs outside the native 0..25 range. The marker
+; carries the animation phase; retain the native climb OAM geometry.
+FlagPoseAttributes:
+    CMP #$1C
+    BCS @fallback
+    LDA $0C,X
+    CMP #$04
+    BNE @fallback
+    LDA $045D,X
+    AND #$08
+    STA $00
+    LDA $E5,X
+    BEQ @small
+    LDA #$40
+    BNE @restore
+@small:
+    LDA #$A0
+@restore:
+    ORA $00
+    STA $045D,X
+    LDA $00
+    LSR A
+    LSR A
+    LSR A
+    STA $00
+    LDA $E5,X
+    ASL A
+    CLC
+    ADC $00
+    CPX #$00
+    BEQ @bind
+    ORA #$40
+@bind:
+    STA $01C6,X
+    RTS
+@fallback:
+    LDA #$17
+    JMP $F7C4

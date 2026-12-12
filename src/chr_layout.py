@@ -1,5 +1,6 @@
 """Compile CHR variants and select per-frame layouts from the native OAM tiles."""
 from character_graphics import ACTION, pose, tiles
+from flag_graphics import flag_pose
 
 # Template tiles are used by the character renderer. All physical layouts
 # are aligned to eight tiles, so the row/column index survives relocation.
@@ -24,11 +25,25 @@ def compile_layouts(rom, retain_layout=False, layouts=LAYOUTS, fast_dispatch=Fal
     next_bank = 8
     for character, page, logical_base, destinations in layouts:
         variants = {}
-        patterns = [tiles(pose(character, action, 12 <= index <= 23, fire))
-                    for fire in (False, True) for index, action in enumerate(ACTION)]
+        # Native form 2 is always super-sized. Small walk/swim/climb/skid/
+        # jump indices 12..21 can only originate from F2F1 when form==0.
+        # Retain fire-small dead/idle (22/23) for scripted morph/death states.
+        # Alias impossible form/pose combinations to neutral small art.
+        patterns = [
+            tiles(pose(character, action, 12 <= index <= 23,
+                       fire and not 12 <= index <= 21))
+            for fire in (False, True) for index, action in enumerate(ACTION)
+        ]
         patterns.append(tiles(pose(character, 'throw', False, True)))
         for logical, pattern in enumerate(patterns, logical_base):
             logical_pose[logical] = variants.setdefault(pattern, len(variants))
+        # Six independent flag-only poses use unused logical IDs. Each
+        # receives all four collision-safe physical layout variants.
+        flag_base = logical_base - 8
+        for form in range(3):
+            for phase in range(2):
+                pattern = tiles(flag_pose(character, form, phase))
+                logical_pose[flag_base + 2*form + phase] = variants.setdefault(pattern, len(variants))
         starts = []
         original = bytes(rom[CHR_START+page*1024:CHR_START+(page+1)*1024])
         for destination in destinations:

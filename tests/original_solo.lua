@@ -1,8 +1,18 @@
 -- Both releases boot normally. The only input to the game is controller 1.
 local out = assert(os.getenv('AUDIT_OUT'))
+local selected = tonumber(os.getenv('SELECTOR_SOLO_SLOT') or '1')
 local native = os.getenv('SOLO_LAYOUT') == 'original'
 local rb = memory.readbyte
-local function address(original, coop) return native and original or coop end
+local function address(original, coop)
+ if native then return original end
+ local perSlot={
+  [0x0c]={0x0c,0x0d,0x170,0x171}, [0x24]={0x24,0x25,0x176,0x177},
+  [0x6f]={0x6f,0x70,0x17c,0x17d}, [0x8b]={0x8b,0x8c,0x17e,0x17f},
+  [0xa7]={0xa7,0xa8,0x180,0x181}, [0xc3]={0xc3,0xc4,0x182,0x183},
+  [0x3d]={0x3d,0x3e,0x178,0x179}, [0x56]={0x56,0x57,0x17a,0x17b},
+ }
+ return perSlot[coop] and perSlot[coop][selected] or coop
+end
 local mode = address(0x770, 0xe2)
 local task = address(0x772, 0xe3)
 local playerTask = address(0x0e, 0x0c)
@@ -72,13 +82,23 @@ local trace=assert(io.open(out..'/solo.csv','w'))
 trace:write('case,frame,x,y,vx,vy,state,lives,score,world,level,mode,task,player_task,camera,apu,tick,input\n')
 local function row(label,t,input)
  trace:write(table.concat({label,t,xy(pageX,lowX),xy(pageY,lowY),rb(vx),rb(vy),rb(state),
- rb(0x75a),decimal(0x7dd,6),rb(world),rb(0x75c),rb(mode),rb(task),rb(playerTask),
+ rb(({0x75a,0x75b,0x1ae,0x1af})[selected]),decimal(({0x7dd,0x7e3,0x7cb,0x7d1})[selected],6),rb(world),rb(0x75c),rb(mode),rb(task),rb(playerTask),
  xy(0x71a,0x71c),table.concat(apu,';'),ticks,mask(input)},',')..'\n')
 end
 emu.speedmode('maximum')
 emu.poweron()
 for i=1,120 do advance() end
 advance({start=true})
+if os.getenv('SOLO_SELECTOR')=='1' then
+ for i=1,15 do advance() end
+ assert(rb(0x7e80)==1)
+ for i=2,selected do advance({down=true});advance() end
+ assert(rb(0x7e84)==selected-1)
+ advance({A=true})
+ for i=1,3 do advance() end
+ assert(rb(0x7e81)==1)
+ advance({start=true})
+end
 local readyFrame
 for t=1,900 do advance();if ready() then readyFrame=t;break end end
 assert(readyFrame,'Failed to start a one-player game from the title')

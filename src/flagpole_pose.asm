@@ -10,11 +10,13 @@
     LDA $0C,X
     CMP #$04
     BNE @native
-    JSR $F2F1
+    ; The scripted flag descent cannot throw. Clear only the throw-pose
+    ; countdown so the renderer binds the dedicated marker before drawing.
+    LDA #$00
+    STA $0711,X
     LDA $09
     AND #$08
-    CLC
-    ADC $EFEB,Y
+    ORA #$D0
     RTS
 @native:
     LDA $56,X
