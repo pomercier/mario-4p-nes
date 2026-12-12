@@ -12,6 +12,7 @@ MEASURED_LAYOUTS = (
     ('peach', 3, 72, (0xC0, 0xC8, 0xD0, 0xE0)),
 )
 CHR_START = 16 + 65536
+PORTRAIT_BANKS = (0xFE, 0xFF)
 
 
 def compile_layouts(rom, retain_layout=False, layouts=LAYOUTS, fast_dispatch=False,
@@ -39,8 +40,14 @@ def compile_layouts(rom, retain_layout=False, layouts=LAYOUTS, fast_dispatch=Fal
                 rom[start+offset:start+offset+128] = pattern
                 next_bank += 1
         bank_starts.append(starts)
-    if next_bank > 256:
-        raise ValueError("CHR layouts exceed VRC6's 256-bank capacity")
+    if next_bank > PORTRAIT_BANKS[0]:
+        raise ValueError("CHR layouts overlap the two reserved portrait banks")
+    for (character, page, _, destinations), bank in zip(layouts, PORTRAIT_BANKS):
+        original = rom[CHR_START+page*1024:CHR_START+(page+1)*1024]
+        start = CHR_START + bank*1024
+        offset = (destinations[0] & 63)*16
+        rom[start:start+1024] = original
+        rom[start+offset:start+offset+128] = tiles(pose(character, "idle", True))
     return (generate(logical_pose, bank_starts, retain_layout, layouts, fast_dispatch, resident_usage),
             range(bank_starts[1][0], next_bank))
 
@@ -69,7 +76,13 @@ def generate(logical_pose, bank_starts, retain_layout=False, layouts=LAYOUTS, fa
         for layout, start in enumerate(destinations):
             for tile in range(start, start+8):
                 used[tile] = 1 << (4*player+layout)
-    lines = ['.org $CC00', 'SelectCharacterCHR:', 'LDA $076F', 'CMP #$02',
+    lines = ['.org $CC00', 'SelectCharacterCHR:',
+             # Intermission OAM has fixed portrait tile numbers. Never let
+             # the normal gameplay layout resolver rewrite or rebind them.
+             'LDA $E3', 'CMP #$01', 'BNE NormalCharacterCHR',
+             'LDA $073C', 'CMP #$07', 'BNE NormalCharacterCHR',
+             'LDA #$FE', 'STA $6241', 'LDA #$FF', 'STA $6242', 'RTS',
+             'NormalCharacterCHR:', 'LDA $076F', 'CMP #$02',
              'BCS CharacterLayoutActive', 'LDA #$02', 'STA $6241', 'LDA #$03',
              'STA $6242', 'RTS', 'CharacterLayoutActive:', 'LDA #$00',
              'STA $00', 'STA $6243']

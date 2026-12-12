@@ -1,5 +1,14 @@
 # Release notes
 
+## v1.1.2 — Ordered HUD, stable portraits and flagpole animation (2026-12-12)
+
+- Bind HUD destinations to physical controller order while preserving native character-owned scores and coins.
+- Display life portraits and life counts in controller order.
+- Reserve two immutable portrait CHR banks and neutral intermission palettes; restore each Fire palette during normal gameplay.
+- Animate Toad and Peach during native flagpole descent in all three forms, preserving the original simulation and hardware sprite limit.
+- Retain all v1.1.1 vine and Spiny fixes. Verify all 64 assignments, standard controllers and stock NTSC timing.
+- Publish a cumulative Xdelta for the verified original USA Rev 1 ROM. Physical retest is pending.
+
 ## v1.1.1 — Warp vine and Spiny graphics (2026-12-11)
 
 - Initialize the shared vine once per room and coordinate the exit across both identity pairs. Preserve all selected actors, lives and controller routing.

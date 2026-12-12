@@ -78,6 +78,10 @@ def matrix(rows):
     return [[0 if c=='.' else int(c) for c in row] for row in rows]
 
 def pose(character, action, small=False, fire=False):
+    # Peach's alternate grip shares the lifted left-hand jump silhouette.
+    # Reuse that pose to keep four collision-free CHR layouts per identity.
+    if character == 'peach' and action == 'climb1':
+        action = 'jump'
     source = (TOAD_SMALL if small else TOAD_BIG) if character=='toad' else (PEACH_SMALL if small else PEACH_BIG)
     p=matrix(source)
     height=len(p)
@@ -121,7 +125,7 @@ def pose(character, action, small=False, fire=False):
         else:
             arm_y=8 if small else 12
             for y in range(arm_y,arm_y+2):
-                for x in range(10,16):p[y][x]=3
+                for x in (range(0,6) if action == 'jump' else range(10,16)):p[y][x]=3
         if action=='jump':
             p[-1]=[0]*16
             if character=='toad':

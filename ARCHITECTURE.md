@@ -53,3 +53,7 @@ and checksum list from the same build. The ROM is a local input.
 ### Shared vine rooms and Spiny rendering
 
 PRG bank 9 holds cold shared-room transitions (`src/warp_room.asm`): a single vine initializer serves both actor pairs, and the room selector is cleared only after every living actor finishes the entrance. `src/spiny_display.asm` uses reserved Bank 3 space to select the existing ascending OAM allocator in World 4-1 on frames that would otherwise recycle the same enemy window. `src/original_cartridge.py` supplies original Spiny CHR tiles to the fixed page and all generated layouts. The stock sprite limit remains intact.
+
+### Controller-ordered presentation
+
+The inverse identity-to-controller map remains the input-routing authority. The selector prebinds a forward port map and per-identity VRAM destination bytes in resident WRAM; native decimal producers read unchanged identity-owned values. Cold Bank 9 display workers refresh HUD labels, fields and life counts. Life portrait Y positions follow the controller map, and reserved CHR banks $FE/$FF are independent of gameplay layouts. A neutral intermission palette gate preserves stable portrait colors and lets the existing cache restore gameplay forms. The flagpole-only pose adapter changes presentation, not actor physics.

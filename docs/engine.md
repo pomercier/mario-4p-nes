@@ -7,3 +7,5 @@ See [architecture and source responsibilities](../ARCHITECTURE.md) and the [hard
 [Hardware & controls](../HARDWARE.md) · [Back to Mario 4P](../README.md)
 
 In v1.1.1, PRG bank 9 coordinates shared vine initialization and room transitions. Native Spiny tiles are carried directly from the original CHR; the level-specific OAM direction adapter uses the existing allocator without changing enemy simulation.
+
+In v1.1.2, the resident status dispatcher prebinds physical controller destinations while keeping native identity-based accounting. Cold Bank 9 adapters render ordered headers and life counters. Two dedicated CHR portrait banks, a neutral palette gate, and a flagpole-only pose selector avoid changing simulation.

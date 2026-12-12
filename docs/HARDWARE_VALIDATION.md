@@ -1,4 +1,40 @@
-# v1.1.1 validation record — 2026-12-11
+# v1.1.2 validation record — 2026-12-12
+
+The maintainer reported static Toad/Peach flagpole poses, identity-positioned HUD and life-screen fields, and intermittent portrait distortion on the NES. The latest build corrects presentation order without changing the native simulation identity. Physical retest of v1.1.2 remains pending.
+
+Output SHA-256: `b16eb2771999bf3d073a9d256f4e00d6f54aa51d4c0da389389b90f1a20d38dd`.
+
+| Automated checks on v1.1.2 | Result |
+| --- | ---: |
+| Selector, ordered HUD, pause, events and Fire-form death | 64/64 old PPU; 64/64 new PPU; 16/16 standard controllers |
+| Active-controller checks | 420 |
+| Native flagpole descents, all three forms | 192 old PPU + 192 new PPU + 48 standard controllers |
+| Actual extra-character flagpole CHR observations | 26,316; both poses correct |
+| Native flagpole-to-next-level transitions | 192 |
+| Visible intermission portrait pixel comparisons | 318,129 |
+| Targeted post-transition gameplay palette checks | 12 form/party scenarios |
+| Native time-bonus ownership | 768 awards |
+| Prior vine/Spiny regression | 64/64 old PPU; 64/64 new PPU; 16/16 standard controllers |
+| Matched stock-NTSC timing | 810 scenarios; 0 missed updates |
+| Peak sampled CPU cycles | 29,760 |
+| Actor / enemy / projectile traces | All ten timing suites match |
+| Mario solo replay | Exact original trace |
+
+The flagpole fixture uses the native World 1-1 area loader at a checkpoint just before the actual pole. It positions characters and selects forms; all collision, descent, castle walking, timer bonus, area loading and intermission routines are native. CHR comparisons read the mapped PPU patterns, not just a software animation index. The intermission test compares each visible portrait against its known-good menu pixel checksum for every visible frame, including individual deaths in Fire form. The life counter follows the same controller order; eliminated characters can leave their previously occupied slot blank. Normal 1/2-identity and compact HUD geometries are retained; controller position, not character, selects the field within each geometry.
+
+The tests are not a complete campaign replay or a physical hardware certification. The NES eight-sprites-per-scanline limit and stock NTSC clock are retained.
+
+## Reproduce v1.1.2
+
+```sh
+python3 build.py original.nes --output-dir build
+SELECTOR_FIXTURES=1 SELECTOR_DEATH_FORM=fire python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 4 --ppu old --script tests/character_selection.lua --timeout 220 --stall-timeout 35
+FLAG_NEXT_LEVEL=1 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --players 4 --ppu new --script tests/flagpole_order.lua --timeout 300 --stall-timeout 35
+```
+
+Repeat the selector and flagpole suite with the other PPU, and with `SELECTOR_MAX_PORTS=2 --players 2 --fourscore 0` for standard controllers. The source-only build and both Xdelta3 and the Web decoder reproduce the same fingerprint.
+
+## v1.1.1 validation record — 2026-12-11
 
 The maintainer's physical NES playtest of v1.1.0 identified a stuck warp vine exit in World 4-2 (P1 Peach, P2 Mario) and abnormal Spiny graphics/flickering in World 4-1. Both failures were reproduced and corrected using controlled FCEUX scenarios. Physical confirmation of v1.1.1 remains pending.
 

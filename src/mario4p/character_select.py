@@ -54,10 +54,34 @@ def install_character_select(rom: bytearray, output: Path, assembler: str) -> by
     flag = assemble_code('selector-flag', (SOURCE_ROOT / 'character_selection_flag.asm').read_text(encoding='ascii'), flag_labels)
     if len(flag) > 0x80:
         raise ValueError('The selection flagpole adapter exceeds its WRAM reservation.')
-    # The menu's transient data ends at $7EBF. The native loader's fixed
-    # table starts at $7F00, leaving 64 bytes for this intermission adapter.
+    # Resolve the resident display map and the cold bank's entry points.
+    hud_source = (SOURCE_ROOT / 'character_selection_hud.asm').read_text(encoding='ascii')
+    def assemble_hud(native_header, compact_header, labels):
+        constants = (
+            f"SelectedTimerIfExtra = ${flag_labels['SelectedTimerIfExtra']:04X}\n"
+            f"OrderedNativeHeader = ${native_header:04X}\n"
+            f"OrderedCompactHeader = ${compact_header:04X}\n"
+        )
+        return assemble_code('selector-hud', constants + hud_source, labels)
+
+    hud_labels = {}
+    assemble_hud(0xC000, 0xC000, hud_labels)
+    room_labels = {}
+    room_source = f"PortIdentity = ${hud_labels['PortIdentity']:04X}\n"
+    room_source += (SOURCE_ROOT / 'warp_room.asm').read_text(encoding='ascii')
+    room_source += '\n' + (SOURCE_ROOT / 'ordered_display.asm').read_text(encoding='ascii')
+    room = assemble_code('shared-room', room_source, room_labels)
+    if len(room) > bank_size:
+        raise ValueError('Cold room/display adapters exceed PRG bank 9.')
+    checked_labels = {}
+    hud = assemble_hud(room_labels['OrderedNativeHeader'], room_labels['OrderedCompactHeader'], checked_labels)
+    if checked_labels != hud_labels:
+        raise ValueError('Display workers moved during linking.')
+    if len(hud) > 0x6100 - 0x6041:
+        raise ValueError('Selected HUD overlaps the native VRAM queue.')
+
+    # Keep the fixed timer entry at $7EF3, now behind a cold text worker.
     life_worker = 0x7EC0
-    life_labels = {}
     life_filter = assemble_code('selector-life-filter', f"""
 .org ${life_worker:04X}
     CMP #$01
@@ -65,48 +89,22 @@ def install_character_select(rom: bytearray, output: Path, assembler: str) -> by
     JMP $8653
 @life:
     JSR $8653
-    LDX #$00
-@slot:
-    CPX #$02
-    BCS @extra
-    LDA $075A,X
-    JMP @alive
-@extra:
-    LDA $01AC,X
-@alive:
-    BPL @next
-    LDY LifeTextOffsets,X
-    LDA #$24
-    STA $0301,Y
-    STA $0304,Y
-@next:
-    CPX $076F
-    BEQ @done
-    INX
-    BNE @slot
-@done:
+    LDA #$09
+    STA $C000
+    JSR ${room_labels['OrderedLifeText']:04X}
+    LDA #$06
+    STA $C000
     RTS
-LifeTextOffsets:
-    ; Offsets of the multiplier in the four native WORLD/life packets.
-    ; The life digit is three bytes later in each packet. The player mode
-    ; bounds the loop before an absent trailing packet can be touched.
-    .db $05,$23,$2D,$36
+.pad $7EF3,$EA
 SelectedTimerSwap:
     LDA $0461
     PHA
     JSR ${flag_labels['PrepareSelectedPair']:04X}
     JSR $B6A9
     JMP ${flag_labels['RestoreSelectedPair']:04X}
-""", life_labels)
+""")
     if len(life_filter) > 0x40:
-        raise ValueError('The life-text filter overlaps the native WRAM page.')
-    hud_labels = {}
-    if life_labels['SelectedTimerSwap'] != 0x7EF3:
-        raise ValueError('Selected timer entry moved outside its fixed link.')
-    hud = assemble_code('selector-hud', f"SelectedTimerIfExtra = ${flag_labels['SelectedTimerIfExtra']:04X}\n" +
-                        (SOURCE_ROOT / 'character_selection_hud.asm').read_text(encoding='ascii'), hud_labels)
-    if len(hud) > 0x6100 - 0x6041:
-        raise ValueError('Selected HUD overlaps the native VRAM queue.')
+        raise ValueError('The life-text adapter overlaps the native WRAM page.')
     bonus = assemble_code('selector-bonus', (SOURCE_ROOT / 'character_selection_bonus.asm').read_text(encoding='ascii'))
     bonus_extra = assemble_code('selector-bonus-extra', (SOURCE_ROOT / 'character_selection_bonus_extra.asm').read_text(encoding='ascii'))
     publication = bytes(rom[16 + 0xE3E:16 + 0xEA4])
@@ -169,21 +167,63 @@ BindSelectedPorts:
     LDA #$03
     STA $7EBF
 """
-    # Precompute the two pairs' status packet permissions once. Score and
-    # coin packets share the same identity bit; the timer is global.
+    # Bind controller-ordered destinations once per party. The renderer
+    # still reads the native character's own score/coin values.
+    menu += f"""
+    LDX #$00
+@port_map:
+    LDY $7FFA,X
+    CPY #$04
+    BCS @next_port
+    TXA
+    STA ${hud_labels['PortIdentity']:04X},Y
+@next_port:
+    INX
+    CPX #$04
+    BNE @port_map
+    LDA $076F
+    CMP #$02
+    LDA #$7A
+    BCC @timer
+    LDA #$7B
+@timer:
+    STA ${hud_labels['StatusAddressA']+5:04X}
+    STA ${hud_labels['StatusAddressB']+5:04X}
+"""
     for slot in range(4):
-        address = hud_labels['StatusMaskA' if slot < 2 else 'StatusMaskB'] + (slot % 2) + 1
+        address = hud_labels['StatusAddressA' if slot < 2 else 'StatusAddressB'] + (slot % 2) + 1
         menu += f"""
-    LDA ${0x7FFA + slot:04X}
-    CMP #$04
+    LDY ${0x7FFA + slot:04X}
     LDA #$00
-    ROL A
-    EOR #$01
+    CPY #$04
+    BCS @absent{slot}
+    LDA $076F
+    CMP #$02
+    BCS @compact{slot}
+    LDA NativeScoreTargets,Y
     STA ${address:04X}
-    STA ${address + 2:04X}
+    LDA NativeCoinTargets,Y
+    JMP @coin{slot}
+@compact{slot}:
+    LDA CompactScoreTargets,Y
+    STA ${address:04X}
+    LDA CompactCoinTargets,Y
+    JMP @coin{slot}
+@absent{slot}:
+    STA ${address:04X}
+@coin{slot}:
+    STA ${address+2:04X}
 """
     menu += """
     RTS
+NativeScoreTargets:
+    .db $43,$63
+NativeCoinTargets:
+    .db $4D,$6D
+CompactScoreTargets:
+    .db $42,$50,$62,$70
+CompactCoinTargets:
+    .db $4C,$58,$6C,$78
 """
     for name, payload in (('Hud', hud), ('Bonus', bonus), ('ExtraBonus', bonus_extra)):
         menu += f'Selected{name}Template:\n'
@@ -320,6 +360,20 @@ SelectedLives:
 """)
     replace(7, 0xFB61, b'\xea' * 13, status_gate)
     replace(4, 0x8D3A, bytes.fromhex('4c30fc'), bytes.fromhex('4c61fb'))
+    # The selected dispatcher binds the final address before the native
+    # decimal producer. The latter no longer infers display order from a
+    # character's simulation pair, and no post-packet relocation is needed.
+    number_gate = assemble_code('ordered-number-address', f"""
+.org $CB73
+    LDA $E2
+    BEQ $CB98
+    JMP ${hud_labels['StatusDestination']:04X}
+""")
+    old_address_worker = bytes.fromhex(
+        'a5e2c901d01fad6f07c9029018b99ccbc000f010c00ab00c48adc801c94468900338e92060'
+    )
+    replace(3, 0xCB73, old_address_worker,
+            number_gate.ljust(len(old_address_worker), b'\xea'))
     # Reuse the unused seven bytes after the native palette adapter. The
     # title bypasses the resident filter, which is installed on selection.
     native_hud_gate = assemble_code('selector-native-hud-gate', f"""
@@ -404,9 +458,6 @@ SelectedLives:
     # Cold room adapters run in the otherwise empty PRG bank 9. The
     # original callers remain mapped at $8000/$A000, and the bridges restore
     # the native bank before the ordinary frame resumes.
-    room_labels = {}
-    room = assemble_code('shared-room', (SOURCE_ROOT / 'warp_room.asm').read_text(encoding='ascii'), room_labels)
-
     def room_bridge(name, origin, expected, returns=False):
         code = assemble_code(name, f"""
 .org ${origin:04X}
@@ -431,6 +482,24 @@ SelectedLives:
     replace(5, 0xAF3A, entrance_site, entrance_bridge[:-1] + bytes((0x60,)))
     exit_site = bytes.fromhex('ad6104f019a908c50cd004c50df013a901c50cd0d4c50dd0d0a9088d5807a002d043a5a725a8c90490bfa9008d5807a9039d5207d035')
     replace(5, 0xB078, exit_site, room_bridge('SelectSharedRoomExit', 0xB078, exit_site, True))
+
+    # Reuse the padding after the cold native room bridge for a flag-only
+    # pose selector. The native vertical climb path remains available.
+    flag_pose = assemble_code('flagpole-pose', (SOURCE_ROOT / 'flagpole_pose.asm').read_text(encoding='ascii'))
+    if len(flag_pose) > 0xB0AE - 0xB086:
+        raise ValueError('Flagpole pose adapter exceeds the room bridge padding.')
+    replace(5, 0xB086, b'\xea' * len(flag_pose), flag_pose)
+    climb_site = bytes.fromhex('a005b556f0de20f1f24ccdf2')
+    replace(7, 0xF2A2, climb_site, bytes.fromhex('4c86b0').ljust(len(climb_site), b'\xea'))
+
+    # Intermission portraits use the neutral palette. Keep the native
+    # form-dependent palette writer (and its cache) for active gameplay.
+    portrait_palette = assemble_code('portrait-palette',
+        (SOURCE_ROOT / 'portrait_palette.asm').read_text(encoding='ascii'))
+    if len(portrait_palette) > 0x12:
+        raise ValueError('Portrait palette adapter exceeds Bank 1 reservation.')
+    replace(1, 0xC93E, b'\xff' * len(portrait_palette), portrait_palette)
+    replace(1, 0xDDA1, bytes.fromhex('adc801'), bytes.fromhex('4c3ec9'))
 
     # The low-origin descending allocator recycles the same OAM window
     # for each enemy. Enable the existing ascending path in world 4-1.

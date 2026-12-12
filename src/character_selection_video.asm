@@ -2,9 +2,9 @@
 DrawPreviewScreen:
     ; The title leaves different animated CHR banks mapped for 1/2 and
     ; 3/4 players. Bind the banks containing the four life portraits.
-    LDA #$10
+    LDA #$FE
     STA $D001
-    LDA #$8F
+    LDA #$FF
     STA $D003
     BIT $2002
     LDA #$20

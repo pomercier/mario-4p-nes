@@ -13,7 +13,6 @@ local coins = {0x75E, 0x75F, 0x1B0, 0x1B1}
 local hudCoins = {0x204C, 0x2058, 0x206C, 0x2078}
 local scoreDigits = {0x7DD, 0x7E3, 0x7CB, 0x7D1}
 local shotSlots = {0x2C, 0x2E, 0x6000, 0x6002}
-local lifeIcons = {0x214, 0x234, 0x254, 0x264}
 local markers = {0x2151, 0x21B1, 0x2211, 0x2271}
 local captures = {['4'] = true, ['3'] = true, ['3-1'] = true, ['4-3-2-1'] = true}
 local byBoot, byRoute, byFixtures, byActor = 0, 0, 0, 0
@@ -27,10 +26,14 @@ if referencePath then
     expectedPortraits=reference:read('*a'); reference:close()
 end
 local pauseChecks = 0
-local function portraitPixels(screen, slot)
+local portraitFrameChecks = 0
+local intermissionChecks = 0
+local function portraitPixels(screen, slot, lifeScreen)
     local pixels = {}
-    for row = 76+24*(slot-1), 91+24*(slot-1) do
-        local at=12+4*(256*row+65)
+    local top = lifeScreen and 105+32*(slot-1) or 76+24*(slot-1)
+    local left = lifeScreen and 96 or 65
+    for row = top, top+15 do
+        local at=12+4*(256*row+left)
         pixels[#pixels+1] = screen:sub(at,at+63)
     end
     return table.concat(pixels)
@@ -79,12 +82,52 @@ local function shot(name)
     f:close()
 end
 
-local function palette()
-    local colors = {}
-    for address = 0x3F11, 0x3F1F do
-        if address % 4 ~= 0 then colors[#colors + 1] = ppu.readbyte(address) end
+-- Every visible intermission frame must match the corresponding menu
+-- portrait, not merely contain some colored pixels at the right location.
+local function verifyLifeScreen(choices, context, capture)
+    local seen = false
+    local addresses = {0x21CD,0x224D,0x22CD,0x234D}
+    for _ = 1, 240 do
+        if rb(0x73C) ~= 7 or rb(0xE3) ~= 1 then break end
+        local screen = gui.gdscreenshot()
+        local worldVisible = false
+        for row=80,88 do
+            for col=88,127 do
+                local at=12+4*(256*row+col)
+                if screen:byte(at+1)~=0 or screen:byte(at+2)~=0 or screen:byte(at+3)~=0 then
+                    worldVisible = true
+                    break
+                end
+            end
+        end
+        if worldVisible then
+            for port=1,4 do
+                local identity = choices[port]
+                local alive = identity and rb(lives[identity])<128
+                local pixels=portraitPixels(screen,port,true)
+                local hash=5381
+                local colored=false
+                for i=1,#pixels do hash=(hash*33+pixels:byte(i))%4294967296 end
+                for i=1,#pixels,4 do
+                    if pixels:byte(i+1)~=0 or pixels:byte(i+2)~=0 or pixels:byte(i+3)~=0 then colored=true;break end
+                end
+                assert(colored==(alive==true),'Wrong ordered portrait '..context..' port '..port)
+                if alive then
+                    assert(hash==expectedHashes[identity],'Unstable life portrait '..context..' port '..port..' identity '..identity..' hash '..hash)
+                    portraitFrameChecks=portraitFrameChecks+1
+                end
+                local address=addresses[port]
+                assert(ppu.readbyte(address+2)==(alive and 0x29 or 0x24),'Wrong ordered life multiplier '..context..' port '..port)
+                local digit=alive and math.min(rb(lives[identity])+1,99)%10 or 0x24
+                assert(ppu.readbyte(address+5)==digit,'Wrong ordered life digit '..context..' port '..port)
+            end
+            if capture and not seen then shot(capture) end
+            seen=true
+        end
+        frame()
     end
-    return table.concat(colors, ',')
+    assert(seen,'No visible intermission '..context)
+    intermissionChecks=intermissionChecks+1
 end
 
 local function openMenu(count)
@@ -201,20 +244,6 @@ local function verifyMotion(choices)
     savestate.load(initial)
 end
 
-local function portraits()
-    local data = {}
-    for i, address in ipairs(lifeIcons) do
-        local tiles = {}
-        for offset = 0, 12, 4 do
-            local row = address + offset
-            tiles[#tiles + 1] = string.format('%02x/%02x/%d/%d', rb(row + 1), rb(row + 2),
-                rb(row + 3) - rb(address + 3), rb(row) - rb(address))
-        end
-        data[i] = table.concat(tiles, ' ')
-    end
-    return table.concat(data, '|')
-end
-
 local function score(slot)
     local number = 0
     for digit = 0, 5 do number = number * 10 + rb(scoreDigits[slot] + digit) end
@@ -228,9 +257,10 @@ local function verifyHud(choices, context)
     local labels = {0x2041,compact and 0x204F or 0x2061,0x2061,0x206F}
     local widths = compact and {13,12,13,12} or {14,14}
     local glyphs = {0x16,0x15,0x1D,0x19}
-    for slot,width in ipairs(widths) do
-        local addr = labels[slot]
-        if active[slot] then
+    for port,width in ipairs(widths) do
+        local addr = labels[port]
+        local slot = choices[port]
+        if slot then
             assert(ppu.readbyte(addr)==glyphs[slot], 'HUD label '..context..' slot '..slot)
             local scoreBase=addr+(compact and 1 or 2)
             local display=0
@@ -240,12 +270,12 @@ local function verifyHud(choices, context)
                 display=display*10+digit
             end
             assert(display==10*score(slot),'HUD score '..context..' slot '..slot..' displayed '..display..' expected '..(10*score(slot)))
-            local coinBase=compact and hudCoins[slot] or 0x204D+(slot-1)*32
+            local coinBase=compact and hudCoins[port] or 0x204D+(port-1)*32
             local value=ppu.readbyte(coinBase)*10+ppu.readbyte(coinBase+1)
             assert(value==rb(coins[slot]),'HUD coins '..context..' slot '..slot..' displayed '..value..' expected '..rb(coins[slot]))
         else
             for i=0,width-1 do
-                assert(ppu.readbyte(addr+i)==0x24,'Absent HUD field '..context..' slot '..slot..' at '..string.format('%04x',addr+i))
+                assert(ppu.readbyte(addr+i)==0x24,'Absent HUD field '..context..' port '..port..' at '..string.format('%04x',addr+i))
             end
         end
     end
@@ -321,7 +351,7 @@ local function verifyFixtures(choices, label)
         wb(tile, 0xC2)
         assert(waitFor(function() return rb(coins[slot]) == before + 1 end, 12), 'Coin ownership: ' .. context)
         idle(8)
-        local coinField = rb(0x76F) < 2 and (0x204D + (slot - 1) * 0x20) or hudCoins[slot]
+        local coinField = rb(0x76F) < 2 and (0x204D + (port - 1) * 0x20) or hudCoins[port]
         local hud = ppu.readbyte(coinField + 1)
         assert(hud == before + 1, 'HUD ownership: ' .. context .. ' displayed ' .. hud)
         assert(score(slot) > scoreBefore, 'Score ownership: ' .. context)
@@ -357,16 +387,14 @@ local function verifyFixtures(choices, label)
                 assert(rb(otherBase) == 0 and rb(otherBase + 1) == 0, 'Projectile leaked to a second actor: ' .. context)
             end
         end
-        savestate.load(initial)
+        -- Also exercise intermissions after a fire-form death when requested.
+        if os.getenv('SELECTOR_DEATH_FORM') ~= 'fire' then savestate.load(initial) end
         wb(yPage[slot], 2)
         wb(y[slot], 220)
         assert(waitFor(function() return rb(lives[slot]) == 1 end, 560), 'Death/life ownership: ' .. context)
-        if label=='4' then
-            assert(waitFor(function() return rb(0x73C)==7 and rb(0xE3)==1 end, 600),'Death intermission did not appear')
-            idle(5)
-            assert(ppu.readbyte(0x234D+5)==2 and ppu.readbyte(0x21CD+2)==0x24, 'Life screen after death has wrong counts')
-            shot('lives-after-death')
-        end
+        assert(waitFor(function() return rb(0x73C)==7 and rb(0xE3)==1 end,600),
+            'Death intermission did not appear '..context)
+        verifyLifeScreen(choices,context..' after death',label=='4' and 'lives-after-death' or nil)
         waitForPlay(choices, 0)
         assert(rb(lives[slot]) == 1 and rb(forms[slot]) == 0, 'Wrong respawn: ' .. context)
         for _, other in ipairs(choices) do
@@ -446,47 +474,17 @@ local function gameplay(choices)
     openMenu(#choices)
     choose(choices)
     verifyMenu()
-    local menuPortraits, menuPalette
     if label == '4-3-2-1' then
         for slot, address in ipairs(markers) do
             address = address + 3 * (4 - slot)
             assert(ppu.readbyte(address) == 0x19 and ppu.readbyte(address + 1) == 5 - slot
                 and ppu.readbyte(address + 2) == 0xCE, 'Marker alignment/ownership')
         end
-        menuPortraits, menuPalette = portraits(), palette()
         shot('selection-reversed')
     end
     press(#choices, 'start')
-    local sawLife = false
-    local active = {}
-    for _, slot in ipairs(choices) do active[slot] = true end
-    for _ = 1, 260 do
-        frame()
-        if rb(0x73C) == 7 and rb(0x76D) == 0x90 then
-            idle(5)
-            local screen = gui.gdscreenshot()
-            local function colored(x0,y0,w,h)
-                for y=y0,y0+h-1 do for x=x0,x0+w-1 do
-                    local at=12+4*(256*y+x)
-                    if screen:byte(at+1)~=0 or screen:byte(at+2)~=0 or screen:byte(at+3)~=0 then return true end
-                end end
-                return false
-            end
-            assert(colored(88,80,40,8), 'Black life screen '..label)
-            for slot, address in ipairs({0x21CD,0x224D,0x22CD,0x234D}) do
-                assert(colored(96,105+32*(slot-1),16,16) == (active[slot] == true), 'Wrong life portrait '..label..' slot '..slot)
-                assert(ppu.readbyte(address+2)==(active[slot] and 0x29 or 0x24), 'Wrong life multiplier '..label..' slot '..slot)
-                assert(ppu.readbyte(address+5)==(active[slot] and 3 or 0x24), 'Wrong life digit '..label..' slot '..slot)
-            end
-            if label=='4-3-2-1' then
-                assert(portraits()==menuPortraits and palette()==menuPalette, 'Menu and life-screen portrait data differ')
-            end
-            if captures[label] then shot('lives-'..label) end
-            sawLife = true
-            break
-        end
-    end
-    assert(sawLife, 'Life screen did not render '..label)
+    assert(waitFor(function() return rb(0x73C)==7 and rb(0xE3)==1 end,260),'Life screen did not render '..label)
+    verifyLifeScreen(choices,label..' start',captures[label] and 'lives-'..label or nil)
     waitForPlay(choices, 0)
     idle(20)
     verifyIdentity(choices)
@@ -589,7 +587,7 @@ if os.getenv("SELECTOR_GAME_OVER")=="1" then gameOverAndRestart() end
 for count = 1, maxPorts do enumerate(count, {}, {}) end
 local expected = maxPorts==4 and 64 or 16
 assert(byBoot == expected and byRoute == expected, 'Incomplete permutation enumeration')
-log('starts=' .. byBoot .. ' routed=' .. byRoute .. ' pause_ports='..pauseChecks..' sprite_checks='..spriteChecks)
+log('starts=' .. byBoot .. ' routed=' .. byRoute .. ' pause_ports='..pauseChecks..' sprite_checks='..spriteChecks..' intermissions='..intermissionChecks..' portrait_frames='..portraitFrameChecks)
 if runFixtures then log('fixture_assignments=' .. byFixtures .. ' actor_checks=' .. byActor) end
 end
 log('complete')

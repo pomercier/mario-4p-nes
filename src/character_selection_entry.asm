@@ -136,10 +136,18 @@ HideAbsentLifeIcons:
     PHA
     TYA
     PHA
+    ; Always pin portrait pages while the black intermission is visible.
+    LDA #$FE
+    STA $D001
+    STA $6241
+    LDA #$FF
+    STA $D003
+    STA $6242
     LDX #$03
 @slot:
-    ; Use live counts so eliminated characters also disappear from later
-    ; intermissions, even when they belonged to the original selection.
+    LDA $7FFA,X
+    CMP #$04
+    BCS @hide
     CPX #$02
     BCS @extra
     LDA $075A,X
@@ -147,7 +155,18 @@ HideAbsentLifeIcons:
 @extra:
     LDA $01AC,X
 @alive:
-    BPL @next
+    BMI @hide
+    LDY $7FFA,X
+    LDA LifePortraitY,Y
+    LDY LifeIconOam,X
+    STA $0200,Y
+    STA $0204,Y
+    CLC
+    ADC #$08
+    STA $0208,Y
+    STA $020C,Y
+    JMP @next
+@hide:
     LDY LifeIconOam,X
     LDA #$F8
     STA $0200,Y
@@ -166,3 +185,5 @@ HideAbsentLifeIcons:
 
 LifeIconOam:
     .db $14,$34,$54,$64
+LifePortraitY:
+    .db $68,$88,$A8,$C8
