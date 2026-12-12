@@ -401,11 +401,55 @@ SelectedLives:
     replace(5, 0xB1A0, exit_check,
             (b'\x4c' + (flag_worker + 0x50).to_bytes(2, 'little')).ljust(len(exit_check), b'\xea'))
 
+    # Cold room adapters run in the otherwise empty PRG bank 9. The
+    # original callers remain mapped at $8000/$A000, and the bridges restore
+    # the native bank before the ordinary frame resumes.
+    room_labels = {}
+    room = assemble_code('shared-room', (SOURCE_ROOT / 'warp_room.asm').read_text(encoding='ascii'), room_labels)
+
+    def room_bridge(name, origin, expected, returns=False):
+        code = assemble_code(name, f"""
+.org ${origin:04X}
+    LDA #$09
+    STA $C000
+    JSR ${room_labels[name]:04X}
+    LDA #$06
+    STA $C000
+    {'RTS' if returns else ''}
+""")
+        if len(code) > len(expected):
+            raise ValueError(f'Room bridge {name} exceeds native span')
+        return code.ljust(len(expected), b'\xea')
+
+    # Native placement called the shared vine initializer once per actor.
+    # Preserve the individual climbing pose and initialize the object once.
+    spawn_site = bytes.fromhex('a2002086bda9f085cfa205a00020e9b8')
+    replace(4, 0x8F99, spawn_site, room_bridge('SpawnSharedVine', 0x8F99, spawn_site))
+    entrance_site = bytes.fromhex('8d1607ad6104f0038ad0098d58078d52078d530760')
+    # AF4E is also the native wait/return target from earlier branches.
+    entrance_bridge = room_bridge('FinishSharedEntrance', 0xAF3A, entrance_site, True)
+    replace(5, 0xAF3A, entrance_site, entrance_bridge[:-1] + bytes((0x60,)))
+    exit_site = bytes.fromhex('ad6104f019a908c50cd004c50df013a901c50cd0d4c50dd0d0a9088d5807a002d043a5a725a8c90490bfa9008d5807a9039d5207d035')
+    replace(5, 0xB078, exit_site, room_bridge('SelectSharedRoomExit', 0xB078, exit_site, True))
+
+    # The low-origin descending allocator recycles the same OAM window
+    # for each enemy. Enable the existing ascending path in world 4-1.
+    # Branch only from the rejected non-fire path: the ordinary fire
+    # path and the high-origin path retain exactly their original timing.
+    direction = assemble_code('spiny-oam-direction',
+                              (SOURCE_ROOT / 'spiny_display.asm').read_text(encoding='ascii'))
+    if len(direction) > 0x1B:
+        raise ValueError('Spiny OAM direction helper exceeds its ROM reservation')
+    replace(3, 0xD675, b'\xff' * len(direction), direction)
+    replace(3, 0xC5FC, b'\x00' * 3, bytes.fromhex('4c 75 d6'))
+    replace(3, 0xC61C, bytes.fromhex('90 0f'), bytes.fromhex('90 de'))
+    replace(3, 0xC629, bytes.fromhex('90 02'), bytes.fromhex('90 d1'))
+
     # Keep each existing selector unchanged, including bank 7. The VRC6
     # fixed window maps the last 8 KiB bank, which receives the same bytes.
     prg_end = 16 + 8 * bank_size
     fixed = rom[prg_end - bank_size:prg_end]
-    extension = bank.ljust(7 * bank_size, b'\xff') + fixed
+    extension = bank.ljust(bank_size, b'\xff') + room.ljust(6 * bank_size, b'\xff') + fixed
     rom[4] = 8
     rom[prg_end:prg_end] = extension
     return rom

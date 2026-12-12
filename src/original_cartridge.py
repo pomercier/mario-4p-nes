@@ -1,7 +1,7 @@
 """Read the cartridge regions reused by the build from the user's input."""
 
 from dataclasses import dataclass
-from character_graphics import MENU_PEACH, MENU_TOAD, matrix, tiles
+from character_graphics import MENU_PEACH, matrix, tiles
 from mapper_geometry import geometry_adapters
 from native_actor import ACTOR_WORKERS
 from native_air_motion import AIR_WORKERS
@@ -286,7 +286,7 @@ PALETTE_STREAM_SPAN = (BACKGROUND_PALETTE_START, 0x0CA4, 0xAF)
 # Chunks of template banks whose tiles are carried over in place.
 _ORIGINAL_CHR_TILES = (
     (1, 16, 24), (1, 27, 28), (1, 32, 64),
-    (2, 0, 16), (2, 24, 30), (2, 32, 64),
+    (2, 0, 16), (2, 20, 30), (2, 32, 64),
     (3, 4, 64),
     (4, 0, 64), (5, 0, 64), (6, 0, 64),
     (7, 0, 44),
@@ -304,16 +304,14 @@ PLAYER_PALETTE_TILES = (
     (0x090, 0x094), (0x09E, 0x0A0),
 )
 BLANK_TITLE_TILES = ((0x1EC, 0x1F0), (0x1F8, 0x1FF))
-TEMPLATE_TILE_ALIASES = ((0x094, 0x0CD),)
-# The top-left Toad tile is also used by the native page; keep the native
-# copy here and generate only the other three parts of the menu pose.
-MENU_SPRITE_TILES = ((0x095, 0x098, MENU_TOAD, 1), (0x0C0, 0x0C4, MENU_PEACH, 0))
+# The selector and life-screen Toad portrait use $B0..$B3 in a
+# generated pose bank. Tiles $94..$97 must remain original Spiny frames.
+MENU_SPRITE_TILES = ((0x0C0, 0x0C4, MENU_PEACH, 0),)
 CREDIT_TILES = (0x100 + CREDIT_FIRST_TILE, 0x100 + CREDIT_SYMBOL_TILE + 1)
 TITLE_AMPERSAND = 0x100 + AMPERSAND_TILE
 DERIVED_CHR_SPANS = tuple(
     (start * CHR_TILE_SIZE, end * CHR_TILE_SIZE)
     for start, end in PLAYER_PALETTE_TILES + BLANK_TITLE_TILES + (CREDIT_TILES,)
-    + tuple((tile, tile + 1) for tile, _ in TEMPLATE_TILE_ALIASES)
     + tuple((start, end) for start, end, _, _ in MENU_SPRITE_TILES)
     + ((TITLE_AMPERSAND, TITLE_AMPERSAND + 1),)
 )
@@ -646,10 +644,6 @@ class OriginalCartridge:
                 remapped = high + bytes(a ^ b for a, b in zip(low, high))
                 position = LEGACY_CHR_OFFSET + index
                 image[position:position + CHR_TILE_SIZE] = remapped
-        for tile, source in TEMPLATE_TILE_ALIASES:
-            position = LEGACY_CHR_OFFSET + tile * CHR_TILE_SIZE
-            index = source * CHR_TILE_SIZE
-            image[position:position + CHR_TILE_SIZE] = self.chr[index:index + CHR_TILE_SIZE]
         for first, end, rows, first_part in MENU_SPRITE_TILES:
             pose = tiles(matrix(rows))
             start = LEGACY_CHR_OFFSET + first * CHR_TILE_SIZE

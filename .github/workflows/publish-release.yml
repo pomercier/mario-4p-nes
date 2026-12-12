@@ -1,0 +1,52 @@
+name: Publish verified cumulative Xdelta
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/release-manifest.json
+      - .github/workflows/publish-release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mario4p-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify patch and release metadata
+        id: metadata
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from tools.check_repository import check_release
+          patch = Path('docs/Mario_4P.xdelta').read_bytes()
+          manifest = Path('docs/release-manifest.json').read_bytes()
+          checksums = Path('SHA256SUMS.txt').read_bytes()
+          check_release(patch, manifest, checksums)
+          tag = json.loads(manifest)['version']
+          assert re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', tag)
+          notes = Path('CHANGELOG.md').read_text(encoding='utf-8')
+          section = re.search(r'^## ' + re.escape(tag) + r'[^\n]*\n(.*?)(?=^## |\Z)', notes, re.M | re.S)
+          assert section, 'No matching release notes'
+          Path(os.environ['RUNNER_TEMP'], 'mario4p-release-notes.md').write_text(section[1].strip() + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print(f'tag={tag}', file=f)
+          PY
+      - name: Create release without distributing a ROM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.metadata.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'Release already exists. No existing release will be overwritten.'
+            exit 0
+          fi
+          gh release create "$TAG" docs/Mario_4P.xdelta SHA256SUMS.txt docs/release-manifest.json \
+            --target "$GITHUB_SHA" --title "Mario 4P NES $TAG" \
+            --notes-file "$RUNNER_TEMP/mario4p-release-notes.md" --latest

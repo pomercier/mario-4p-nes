@@ -49,3 +49,7 @@ Run `python -m unittest discover -s tests -p 'test_*.py'` for format,
 integrity and allocation tests. Run `python tools/prepare_release.py
 original.nes build/release-stage` to reproduce the patch, browser manifest
 and checksum list from the same build. The ROM is a local input.
+
+### Shared vine rooms and Spiny rendering
+
+PRG bank 9 holds cold shared-room transitions (`src/warp_room.asm`): a single vine initializer serves both actor pairs, and the room selector is cleared only after every living actor finishes the entrance. `src/spiny_display.asm` uses reserved Bank 3 space to select the existing ascending OAM allocator in World 4-1 on frames that would otherwise recycle the same enemy window. `src/original_cartridge.py` supplies original Spiny CHR tiles to the fixed page and all generated layouts. The stock sprite limit remains intact.

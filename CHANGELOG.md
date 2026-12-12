@@ -1,5 +1,13 @@
 # Release notes
 
+## v1.1.1 — Warp vine and Spiny graphics (2026-12-11)
+
+- Initialize the shared vine once per room and coordinate the exit across both identity pairs. Preserve all selected actors, lives and controller routing.
+- Restore the four native Spiny animation tiles from the original ROM, removing obsolete preview graphics that contaminated gameplay CHR variants.
+- Use the existing ascending OAM allocator in World 4-1 on low-origin frames to avoid periodic enemy sprite overwrites. Preserve NTSC timing and the physical eight-sprite scanline limit.
+- Validate 64 ordered parties in both FCEUX PPUs and 16 without Four Score, plus 192 form-specific warp tests and 810 matched stock-clock timing scenarios without missed updates.
+- Publish a cumulative Xdelta and browser patcher for the original USA Rev 1 ROM. Physical retest of the new cartridge is pending.
+
 ## v1.1.0 — Character selection & hardware feedback (2026-12-10)
 
 - Enable character selection by default for all build and patch modes.

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -29,7 +30,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('original', type=Path, metavar='original.nes')
     parser.add_argument('destination', type=Path, help='New local staging directory')
+    parser.add_argument('--version', help='Release tag, e.g. v1.1.1')
     args = parser.parse_args()
+    if args.version and not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', args.version):
+        parser.error('Version must be a tag such as v1.1.1')
     destination = args.destination.resolve()
     if destination.exists():
         parser.error(f'Staging directory already exists: {destination}')
@@ -47,6 +51,8 @@ def main() -> None:
                 'patch': fingerprint(patch),
                 'output': fingerprint(rom),
             }
+            if args.version:
+                manifest['version'] = args.version
             staged = work / 'staged'
             web = staged / 'docs'
             web.mkdir(parents=True)
@@ -56,7 +62,7 @@ def main() -> None:
                 raise ValueError('The Web and release xdelta files differ.')
             (web / 'release-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
             (staged / 'SHA256SUMS.txt').write_text(
-                ''.join(f"{item['sha256']}  {item['name']}\n" for item in manifest.values()),
+                ''.join(f"{item['sha256']}  {item['name']}\n" for item in (manifest[key] for key in ('original', 'patch', 'output'))),
                 encoding='utf-8',
             )
             staged.rename(destination)
