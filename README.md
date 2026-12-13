@@ -15,16 +15,6 @@
 
 </div>
 
-## v1.1.3 — Controller-ordered display and gameplay fixes
-
-- **Player HUD:** labels, scores and coins follow physical controller order, regardless of the character selected. Unselected fields stay blank.
-- **Life screens:** portraits and life counters use the same order. Dedicated CHR banks and neutral portrait palettes keep visible frames stable.
-- All earlier vine, Spiny and pause fixes remain included. Physical retest of v1.1.3 is pending.
-
-| Reversed controller order — in game | Reversed controller order — lives |
-| :---: | :---: |
-| ![Peach, Toad, Luigi and Mario HUD in controller order](docs/media/gameplay/ordered-hud-v1.1.2.png) | ![Peach, Toad, Luigi and Mario portraits in controller order](docs/media/gameplay/ordered-lives-v1.1.2.png) |
-
 ## The whole party is invited
 
 Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Peach. Choose any unique character for each controller. Each player has their own score, coins, lives, power-ups and projectiles.
