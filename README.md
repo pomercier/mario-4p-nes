@@ -15,15 +15,7 @@
 
 </div>
 
-## v1.1.3 — Redesigned flagpole animations
-
-Toad and Peach now lean into the pole, grip it with their hands and bend their legs into a seated climbing posture. Each character has two dedicated frames for **Small, Super and Fire** forms. Native collision, flag descent and level progression are unchanged.
-
-| Toad — Small / Super / Fire | Peach — Small / Super / Fire |
-| :---: | :---: |
-| ![Toad's new flagpole descent](docs/media/gameplay/flag-toad-v1.1.3.gif) | ![Peach's new flagpole descent](docs/media/gameplay/flag-peach-v1.1.3.gif) |
-
-Actual FCEUX captures from v1.1.3, at half speed for visibility.
+## v1.1.3 — Controller-ordered display and gameplay fixes
 
 - **Player HUD:** labels, scores and coins follow physical controller order, regardless of the character selected. Unselected fields stay blank.
 - **Life screens:** portraits and life counters use the same order. Dedicated CHR banks and neutral portrait palettes keep visible frames stable.
@@ -45,7 +37,7 @@ Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Pe
 | --- | --- |
 | 1–4 simultaneous players and unique character selection | **64/64** ordered assignments in both FCEUX PPU modes |
 | Individual scores, coins and lives | **420** active-controller checks including pause and resume |
-| Small, Super and Fire forms; animated flag descent | **16/16** solo and two-player assignments without Four Score |
+| Small, Super and Fire forms | **16/16** solo and two-player assignments without Four Score |
 | Stock NTSC speed, original sprite limit | **810** timing scenarios, zero missed updates |
 | Four Score optional for 1–2, required for 3–4 | **768** controlled time-bonus awards; no absent-player credit |
 | Compatible mapper-26 cartridge or flash cartridge | v1.1.3 emulator-validated; physical retest pending |
