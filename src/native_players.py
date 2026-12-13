@@ -492,14 +492,15 @@ def emit_player_physics(spec: PlayerPhysicsSpec, terrain_call_label: str):
         "    STA $039E,X",
         f"{p}_DoTerr:",
         f"    JSR {terrain_call_label}",
-        # Exact $AFC9..$AFEB (priority clear + pit death check)
+        # Terrain can start a vertical pipe descent in this update. Keep
+        # the priority bit just set by the pipe handler through the draw.
         "    LDX $EE",
         f"    LDA {spec.y_lo}",
         "    CMP #$40",
         f"    BCC {p}_ChkPit",
         f"    LDA {spec.spr_attr}",
-        "    AND #$DF",
-        f"    STA {spec.spr_attr}",
+        f"    BEQ {p}_ChkPit",
+        f"    JSR {p}_ClearSpritePriority",
         f"{p}_ChkPit:",
         f"    LDA {spec.y_hi}",
         "    CMP #$02",
@@ -734,6 +735,7 @@ BANK1_P1P2_MAIN = 0xC584       # Follows 129-byte compact RenderRows ($C500..$C5
 BANK1_P1P2_ACCEL = 0xC487      # 121 B reclaimed ($C487..$C4FF, right after extra-pair-finish)
 BANK1_P1P2_ANIM = 0xCF3D       #  99 B reclaimed ($CF3D..$CF9F, former split-rows dispatch)
 BANK1_P1P2_HMOVE = 0xDF80      # 128 B reclaimed ($DF80..$DFFF, former split-rows/full-pose)
+BANK1_P1P2_PRIORITY = 0xD8F4  # Twelve bytes after the native player helper.
 
 
 def bank1_p1p2_assembly(terrain_wram_entry, fallback_wram_entry, pit_wram_entry):
@@ -745,6 +747,7 @@ def bank1_p1p2_assembly(terrain_wram_entry, fallback_wram_entry, pit_wram_entry)
         f"P12_HorizAccel = ${BANK1_P1P2_ACCEL:04X}",
         f"P12_AnimSkid = ${BANK1_P1P2_ANIM:04X}",
         f"P12_HorizMove = ${BANK1_P1P2_HMOVE:04X}",
+        f"P12_ClearSpritePriority = ${BANK1_P1P2_PRIORITY:04X}",
         compact_render_rows_assembly().rstrip(),
         "",
         f".org ${BANK1_P1P2_MAIN:04X}",
@@ -760,9 +763,18 @@ def bank1_p1p2_assembly(terrain_wram_entry, fallback_wram_entry, pit_wram_entry)
 
 
 def bank1_p1p2_helper_segments():
-    """Return {bank1_addr: asm_source} for the three P1/P2 physics helpers in reclaimed Bank-1 slots."""
+    """Return small P1/P2 physics helpers for reclaimed Bank-1 slots."""
     return {
         BANK1_P1P2_ACCEL: f".org ${BANK1_P1P2_ACCEL:04X}\n" + "\n".join(emit_horiz_accel(P1P2_SPEC)) + "\n",
         BANK1_P1P2_ANIM: f".org ${BANK1_P1P2_ANIM:04X}\n" + "\n".join(emit_anim_skid(P1P2_SPEC)) + "\n",
         BANK1_P1P2_HMOVE: f".org ${BANK1_P1P2_HMOVE:04X}\n" + "\n".join(emit_horiz_move(P1P2_SPEC)) + "\n",
+        BANK1_P1P2_PRIORITY: f""".org ${BANK1_P1P2_PRIORITY:04X}
+    LDY {P1P2_SPEC.state}
+    CPY #$03
+    BEQ @descending
+    AND #$DF
+    STA {P1P2_SPEC.spr_attr}
+@descending:
+    RTS
+""",
     }

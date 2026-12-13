@@ -1,5 +1,11 @@
 # Release notes
 
+## v1.1.4 — Warp Zone pipe entry (2026-12-13)
+
+- Preserve NES sprite background priority from the first frame of vertical pipe entry. Mario and Luigi disappear behind the pipe rim throughout the descent.
+- Check the current living pair when accepting Down at a pipe. A lone player in either pair can trigger the warp in a mixed party.
+- Verify all seven destinations in the World 1-2 and World 4-2 Warp Zones, all ordered controller assignments and all three common party forms. The online patcher and cumulative Xdelta use the unmodified USA Rev 1 ROM.
+
 ## v1.1.3 — Dedicated seated flagpole grips (2026-12-12)
 
 - Redraw Small, Super and Fire flagpole frames for Toad and Peach: seated posture, bent knees, alternating hands and feet.

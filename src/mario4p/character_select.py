@@ -452,8 +452,26 @@ SelectedLives:
     replace(5, 0xB7CE, bytes.fromhex('a201201ab8'),
             b'\x4c' + flag_worker.to_bytes(2, 'little') + b'\xea\xea')
     exit_check = bytes.fromhex('b5c3c9ae900ead2307f009a92085fca9008d2307')
-    replace(5, 0xB1A0, exit_check,
-            (b'\x4c' + (flag_worker + 0x50).to_bytes(2, 'little')).ljust(len(exit_check), b'\xea'))
+    exit_labels = {}
+    exit_bridge = assemble_code('selector-exit-and-pipe', f"""
+.org $B1A0
+    JMP ${flag_labels['SelectedExitScroll']:04X}
+; The vertical-pipe handler is called in the currently mapped pair.
+; The shared pair flag may still describe the other two actors.
+PipePairParticipants:
+    LDY #$00
+    LDA $075A
+    ORA $075B
+    BMI @ready
+    INY
+@ready:
+    TYA
+    RTS
+.pad $B1B4,$EA
+""", exit_labels)
+    replace(5, 0xB1A0, exit_check, exit_bridge)
+    replace(7, 0xE139, bytes.fromhex('ac6104'),
+            b'\x20' + exit_labels['PipePairParticipants'].to_bytes(2, 'little'))
 
     # Cold room adapters run in the otherwise empty PRG bank 9. The
     # original callers remain mapped at $8000/$A000, and the bridges restore

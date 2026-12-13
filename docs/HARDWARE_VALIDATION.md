@@ -1,4 +1,30 @@
-# v1.1.3 validation record — 2026-12-12
+# v1.1.4 validation record — 2026-12-13
+
+A physical NES playtest of v1.1.3 exposed sprites drawn in front of Warp Zone pipes in Worlds 1-2 and 4-2. FCEUX reproduced the foreground draw. The optimized Mario/Luigi terrain tail cleared the priority bit set by the pipe handler during the same update. The fix preserves that bit during vertical descent. The pipe handshake also uses the two actors currently in context so a lone actor in either identity pair can start the warp.
+
+| Automated tests on the v1.1.4 cartridge | Result |
+| --- | ---: |
+| World 1-2 destinations | 2, 3, 4 |
+| World 4-2 destinations | 5 via the roof, 6–8 via the vine room |
+| Ordered controller assignments | 64 in each FCEUX PPU, 16 with standard controllers |
+| Pipe descents in Small, Super and Fire forms | 5,544 |
+| Render verification | Background priority on every visible sprite record of each descending actor |
+| Destination verification | Correct world playable, character forms, lives, scores and coins retained |
+| Stock NTSC cadence | 810 scenarios, 220,210 sampled frames, zero missed updates, peak 29,778 CPU cycles |
+| Other regressions | Menu, ordered status HUD, pause, Spiny, shared vine, flagpole descent and Mario solo |
+
+Each fixture loads the original area data at a checkpoint. The World 5 route runs over the ceiling and activates the native scroll marker. Inputs trigger real pipe contact, descent and destination transitions. Every occupied identity pair is tested as the initiating pair, with all other selected actors carried into the destination. Captures from both underground and outdoor Warp Zones show the pipe masking Mario below the rim. The stock hardware sprite limit is enabled. A physical retest of v1.1.4 remains pending.
+
+```sh
+python3 build.py original.nes --both --output-dir build
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/warp_pipe_priority.lua --ppu old --timeout 600 --stall-timeout 60
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/warp_pipe_priority.lua --ppu new --timeout 600 --stall-timeout 60
+SELECTOR_MAX_PORTS=2 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/warp_pipe_priority.lua --players 2 --fourscore 0 --timeout 240 --stall-timeout 60
+```
+
+The source-only rebuild, Xdelta3 decoder and Pages converter produce SHA-256 `b0d6901a4efd09acae668956c5d6985d74bdea8bf7f035d770704a54c61b33fb` from the verified original USA Rev 1 ROM.
+
+## v1.1.3 validation record — 2026-12-12
 
 The maintainer requested a visual redesign of the Toad and Peach flagpole grip rather than upright climbing frames. The new images show bent legs and a semi-seated side view with two dedicated phases in each form. The native descent, OAM geometry and simulation remain in place. Physical NES retest is pending.
 
