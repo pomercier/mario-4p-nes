@@ -1,4 +1,41 @@
-# v1.1.4 validation record — 2026-12-13
+# v1.2.0 validation record — 2026-12-14
+
+The new multiplayer death path preserves the other actors' simulation, controller routing, scores and coins. The committed identity mask distinguishes single-player selection from the engine's highest-identity mode. A waiting actor uses the native inactive-life flag, with its remaining life count in the low bits and a distinct permanent-elimination value. The bounded spawn search checks current collision tiles, viewport limits and active actors/enemies. The normal periodic HUD service also services pending respawns. The native hurt timer supplies immunity; no new timer rate or sprite-limit override is used.
+
+Output SHA-256: `ddbd4d30bafe6b86cbaaf355ac85fdf8ae8c20684f34e4a35c42cf0bd15c70a4`.
+
+| Automated checks | Result |
+| --- | ---: |
+| Ordered 1–4 player assignments, old PPU | 64 / 64; 1,144 scenarios |
+| Ordered 1–4 player assignments, new PPU | 64 / 64; 1,144 scenarios |
+| Standard controllers without Four Score | 16 / 16; 160 scenarios |
+| Pit deaths, Small/Super/Fire | 1,224 actor/form cases across all input configurations |
+| Lethal enemy contacts, final elimination, simultaneous/staggered deaths | Covered in every multiplayer assignment |
+| Focused special cases (2, 3 and 4 players) | 27 passed: upstream placement, last waiting actor, pause and contact immunity, unsafe checkpoint fallback, collective timeout, underwater and castle respawn, elimination and waiting across native level loading |
+| Native firebar lethal and shrink contacts | 18 passed, including solo Toad and Peach |
+| Selector, HUD, pause and power-up/score/coin/death fixtures | 64 assignments, 196 active-controller checks, 768 native countdown awards |
+| Solo death traces | All four identities match v1.1.4 frame-for-frame; original Mario replay remains identical |
+| Stock NTSC timing | 810 scenarios, 233,834 sampled frames, zero missed updates, peak 29,778 CPU cycles |
+| Matched pre-death actor/world trace | 219,975 equal updates; first divergence in 235 scenarios is the intentional death change; 575 reference trajectories entirely match |
+| Prior Warp Zone pipe regression | 5,544 descents across both PPUs and standard controllers, 2,403,072 priority observations |
+| Native warp with waiting actor | 3 actual pipe transitions, actor returns with exactly one charged life |
+| Prior vine/Spiny regression | 64 vine routes and 64 Spiny cases on old PPU; no wrong tiles or owners |
+| Native flagpole regression | 192 descents/next screens, 12,252 CHR observations on old PPU |
+| Distribution | Source-only rebuild, independent Xdelta decode, browser converter and local IPS round trip verified |
+
+Fixtures introduce controlled positions, forms, enemy objects or level load requests; native collision, animation, death, timer, placement and area routines execute in the cartridge. No claim is made that every complete campaign route has been tested or that stock hardware has been retested for v1.2.0. The NES sprite limit remains enabled. Historical validation below is retained as version-specific evidence.
+
+```sh
+python3 build.py original.nes --both --output-dir build
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua --ppu old --timeout 350 --stall-timeout 35
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua --ppu new --timeout 350 --stall-timeout 35
+SELECTOR_MAX_PORTS=2 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua --players 2 --fourscore 0 --timeout 350 --stall-timeout 35
+RESPAWN_EDGE=1 RESPAWN_PARTY=4321 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua
+RESPAWN_FIREBAR=1 RESPAWN_PARTY=4321 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua
+RESPAWN_PIPE=1 RESPAWN_PARTY=4321 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_respawn.lua
+```
+
+## v1.1.4 validation record — 2026-12-13
 
 A physical NES playtest of v1.1.3 exposed sprites drawn in front of Warp Zone pipes in Worlds 1-2 and 4-2. FCEUX reproduced the foreground draw. The optimized Mario/Luigi terrain tail cleared the priority bit set by the pipe handler during the same update. The fix preserves that bit during vertical descent. The pipe handshake also uses the two actors currently in context so a lone actor in either identity pair can start the warp.
 
@@ -76,6 +113,8 @@ Output SHA-256: `b16eb2771999bf3d073a9d256f4e00d6f54aa51d4c0da389389b90f1a20d38d
 | Visible intermission portrait pixel comparisons | 318,129 |
 | Targeted post-transition gameplay palette checks | 12 form/party scenarios |
 | Native time-bonus ownership | 768 awards |
+| Prior Warp Zone pipe regression | 5,544 descents across both PPUs and standard controllers, 2,403,072 priority observations |
+| Native warp with waiting actor | 3 actual pipe transitions, actor returns with exactly one charged life |
 | Prior vine/Spiny regression | 64/64 old PPU; 64/64 new PPU; 16/16 standard controllers |
 | Matched stock-NTSC timing | 810 scenarios; 0 missed updates |
 | Peak sampled CPU cycles | 29,760 |

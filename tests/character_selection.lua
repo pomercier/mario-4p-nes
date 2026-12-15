@@ -392,10 +392,17 @@ local function verifyFixtures(choices, label)
         wb(yPage[slot], 2)
         wb(y[slot], 220)
         assert(waitFor(function() return rb(lives[slot]) == 1 end, 560), 'Death/life ownership: ' .. context)
-        assert(waitFor(function() return rb(0x73C)==7 and rb(0xE3)==1 end,600),
-            'Death intermission did not appear '..context)
-        verifyLifeScreen(choices,context..' after death',label=='4' and 'lives-after-death' or nil)
-        waitForPlay(choices, 0)
+        if #choices==1 then
+            assert(waitFor(function() return rb(0x73C)==7 and rb(0xE3)==1 end,600),
+                'Solo death intermission did not appear '..context)
+            verifyLifeScreen(choices,context..' after death',label=='4' and 'lives-after-death' or nil)
+            waitForPlay(choices, 0)
+        else
+            assert(rb(0xE2)==1 and rb(0xE3)==3 and rb(0xDF)==0,
+                'Individual death reset or froze the party '..context)
+            idle(8)
+            verifyHud(choices,context..' after individual respawn')
+        end
         assert(rb(lives[slot]) == 1 and rb(forms[slot]) == 0, 'Wrong respawn: ' .. context)
         for _, other in ipairs(choices) do
             if other ~= slot then assert(rb(lives[other]) == 2, 'Life lost by a second actor: ' .. context) end

@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.2.0 — Individual multiplayer respawns (2026-12-14)
+
+- Keep surviving players in the current area when another selected character dies. Charge exactly one life, remove the waiting actor from native collision, camera and sprite processing, then respawn Small on a safe visible site near the party with the original hurt immunity.
+- Keep eliminated actors out of play and preserve their controller identity, score and coins. Restart at the native checkpoint only when all actors are inactive and no safe spawn is available; TIME UP remains a collective event. The ordinary single-player death sequence is unchanged.
+- Validate 64 ordered assignments on each FCEUX PPU and 16 without Four Score (2,448 death/respawn scenarios), native enemy and firebar contact, pause, water, castle, checkpoint fallback and level transitions. All 810 stock-NTSC timing scenarios pass without missed updates. Physical retest is pending.
+- Provide a cumulative Xdelta and updated local-browser patcher for the original USA Rev 1 ROM, plus a source-only local IPS generator.
+
 ## v1.1.4 — Warp Zone pipe entry (2026-12-13)
 
 - Preserve NES sprite background priority from the first frame of vertical pipe entry. Mario and Luigi disappear behind the pipe rim throughout the descent.

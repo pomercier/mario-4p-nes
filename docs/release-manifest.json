@@ -6,13 +6,13 @@
   },
   "patch": {
     "name": "Mario_4P.xdelta",
-    "size": 38696,
-    "sha256": "f8266d814851dc98d2518ab351d1a24ac07c9f94c2d7eba360cbd13d2e38c4e8"
+    "size": 39664,
+    "sha256": "2fb4243bfd453e2df47751a8522721f0addd6b078991a60be4d0c489f99eb93c"
   },
   "output": {
     "name": "Mario_4P.nes",
     "size": 393232,
-    "sha256": "b0d6901a4efd09acae668956c5d6985d74bdea8bf7f035d770704a54c61b33fb"
+    "sha256": "ddbd4d30bafe6b86cbaaf355ac85fdf8ae8c20684f34e4a35c42cf0bd15c70a4"
   },
-  "version": "v1.1.4"
+  "version": "v1.2.0"
 }

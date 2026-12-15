@@ -70,6 +70,8 @@ def install_character_select(rom: bytearray, output: Path, assembler: str) -> by
     room_source = f"PortIdentity = ${hud_labels['PortIdentity']:04X}\n"
     room_source += (SOURCE_ROOT / 'warp_room.asm').read_text(encoding='ascii')
     room_source += '\n' + (SOURCE_ROOT / 'ordered_display.asm').read_text(encoding='ascii')
+    room_source += '\nRestoreRespawnBank = $7D58\n'
+    room_source += (SOURCE_ROOT / 'local_respawn.asm').read_text(encoding='ascii')
     room = assemble_code('shared-room', room_source, room_labels)
     if len(room) > bank_size:
         raise ValueError('Cold room/display adapters exceed PRG bank 9.')
@@ -166,6 +168,13 @@ BindSelectedPorts:
     menu += """
     LDA #$03
     STA $7EBF
+    LDA #$00
+    STA $62D1
+    LDX #$07
+@respawn_clear:
+    STA $62D2,X
+    DEX
+    BPL @respawn_clear
 """
     # Bind controller-ordered destinations once per party. The renderer
     # still reads the native character's own score/coin values.
@@ -543,6 +552,91 @@ PipePairParticipants:
     replace(3, 0xC5FC, b'\x00' * 3, bytes.fromhex('4c 75 d6'))
     replace(3, 0xC61C, bytes.fromhex('90 0f'), bytes.fromhex('90 de'))
     replace(3, 0xC629, bytes.fromhex('90 02'), bytes.fromhex('90 d1'))
+
+    # The bank-0 boot loader installs a tiny cold-service gate even for
+    # title/demo frames. All normal actor/timer work keeps its native entry.
+    tick = assemble_code('respawn-tick', f"""
+.org $7D40
+    LDA $62D1
+    BEQ @native
+    LDA #$09
+    STA $C000
+    JSR ${room_labels['ServiceLocalRespawns']:04X}
+    JSR $7D58
+    BCC @native
+    JMP $8FCB
+@native:
+    JMP $89F9
+.pad $7D58,$EA
+    PHP
+    PHA
+    JSR $F5E8
+    PLA
+    PLP
+    RTS
+""")
+    boot = assemble_code('respawn-boot', f"""
+.org $CE0A
+    JSR $CD26
+    LDX #${len(tick)-1:02X}
+@copy:
+    LDA TickPayload,X
+    STA $7D40,X
+    DEX
+    BPL @copy
+    LDA #$00
+    STA $62D1
+    RTS
+TickPayload:
+    .db {','.join(f'${b:02X}' for b in tick)}
+""")
+    if len(boot) > 52:
+        raise ValueError('Individual respawn boot exceeds reclaimed span.')
+    replace(0, 0xCE0A, b'\xea' * len(boot), boot)
+    replace(0, 0xD0A5, bytes.fromhex('2026cd'), bytes.fromhex('200ace'))
+    # The existing HUD cadence runs once per eight game updates; waiting
+    # actors use the same cadence instead of adding a per-frame poll.
+    replace(5, 0xAD43, bytes.fromhex('20f989'), bytes.fromhex('20407d'))
+    # Cold bridge from the currently mapped pair. Preserve A for the
+    # original native fallback, including the pit's threshold logic.
+    bridge = assemble_code('respawn-death-gate', f"""
+.org $B5F4
+    LDY #$09
+    STY $C000
+    JMP ${room_labels['LocalDeathDispatch']:04X}
+""")
+    replace(5, 0xB5F4, b'\xea' * len(bridge), bridge)
+    replace(5, 0xBE32, b'\xea' * 8, bytes.fromhex('a0068c00c04cf7af'))
+    replace(6, 0xDAA7, bytes.fromhex('a0ff84dfc88c6a07'),
+            bytes.fromhex('48a9014cf4b5eaea'))
+    replace(5, 0xAFED, bytes.fromhex('a2018e2307a0048407ca'),
+            bytes.fromhex('48a9024cf4b5eaeaeaea'))
+
+    # Extra-pair enemy injury has its own cold kill route. Keep the
+    # original shrink path and restore bank 1 before returning to it.
+    physical_kill = bytes.fromhex('a90185fca900997801a9fc997a01a90b')
+    replace(1, 0xDFDD, physical_kill,
+            bytes.fromhex('98aaa9034cf4b5').ljust(len(physical_kill), b'\xea'))
+    replace(7, 0xF2A5, b'\xea' * 9,
+            bytes.fromhex('8d00c0a9001860eaea'))
+
+    # Before the native collective life charge, mark every living actor
+    # on TIME UP and restore already-charged waiting actors exactly once.
+    death_prologue = bytes.fromhex('ad6f07f009a5e2c901d00320afd5')
+    checkpoint_return = assemble_code('respawn-checkpoint-return', """
+.org $D4ED
+    LDA $076F
+    BEQ @native
+    LDA $E2
+    CMP #$01
+    BNE @native
+    JSR $D5AF
+@native:
+    JMP $D50E
+""")
+    replace(3, 0xD4ED, b'\xff' * len(checkpoint_return), checkpoint_return)
+    replace(3, 0xD500, death_prologue,
+            bytes.fromhex('a9044cf4b5').ljust(len(death_prologue), b'\xea'))
 
     # Keep each existing selector unchanged, including bank 7. The VRC6
     # fixed window maps the last 8 KiB bank, which receives the same bytes.

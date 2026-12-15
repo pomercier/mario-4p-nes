@@ -128,13 +128,9 @@ ExtraFirebarInjury:
     LDX $EE
     JMP FirebarInjuryCommit
 FirebarInjurySmall:
-    LDA #$01
-    STA $FC
-    LSR A
-    STA $0178,X
-    LDA #$FC
-    STA $017A,X
-    LDA #$0B
+    ; Lethal contact goes through the same mapped native death entry.
+    JMP FirebarInjuryNative
+    .dsb 12,$EA
 FirebarInjuryCommit:
     STA $0170,X
     LDA #$01
