@@ -170,6 +170,7 @@ BindSelectedPorts:
     STA $7EBF
     LDA #$00
     STA $62D1
+    STA $62E3
     LDX #$07
 @respawn_clear:
     STA $62D2,X

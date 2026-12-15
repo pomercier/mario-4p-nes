@@ -1,7 +1,7 @@
 ; Bank 9: cold individual death / respawn service.
 ; Negative lives temporarily remove an actor from all existing live-actor
 ; loops. FF means eliminated; 80..FE encode a waiting actor's remaining lives.
-PendingCount = $62D1
+PendingCount = $62D1 ; low 7 bits waiting actors; bit 7 music resume pending
 RespawnTimers = $62D2
 RespawnAttempts = $62D6
 RespawnActor = $62DA
@@ -13,6 +13,7 @@ AnchorPage = $62DF
 AnchorY = $62E0
 Candidate = $62E1
 FloorRow = $62E2
+LocalDeathMusic = $62E3 ; area cue saved for an individual native death
 
 ; Entered through a bank-5 bridge. Native commands 1/2 stack A;
 ; command 3 carries an extra-actor index in X.
@@ -31,11 +32,13 @@ LocalDeathDispatch:
     CMP #$0B
     BNE @freeze
     JSR CanRespawnLocally
-    BCC @freeze
+    BCC @collective_freeze
     PLA
     JSR RecordLocalDeath
     LDX $0B
     JMP RestoreRespawnBank
+@collective_freeze:
+    JSR CancelLocalDeathMusic
 @freeze:
     PLA
     LDY #$FF
@@ -53,6 +56,7 @@ LocalDeathDispatch:
     LDX $EE
     JMP RestoreRespawnBank
 @native_pit:
+    JSR CancelLocalDeathMusic
     PLA
     LDX #$01
     STX $0723
@@ -120,16 +124,36 @@ RecordLocalDeath:
     RTS
 
 QueueLocalDeathSound:
+    ; Native event music $01 is the original death jingle. The previous
+    ; square-1 $10 request was the pipe-entry effect, not a death cue.
+    LDA LocalDeathMusic
+    BEQ @queue
+    LDA $07B1
+    CMP #$01
+    BNE @queue
+    ; Coincident deaths share the already playing jingle. The native
+    ; injury path may have queued $01 again; do not reset its melody.
     LDA $FC
     CMP #$01
-    BNE @sound_done
+    BNE @done
     LDA #$00
     STA $FC
-@sound_done:
-    ; A short sound effect leaves the music channel running.
-    LDA $FF
-    ORA #$10
-    STA $FF
+    RTS
+@queue:
+    ; Save the real active area cue, including a time-warning interruption.
+    LDA $F4
+    BNE @save_area
+    LDA LocalDeathMusic
+    BNE @save_area
+    LDA $07C5
+@save_area:
+    STA LocalDeathMusic
+    LDA PendingCount
+    ORA #$80
+    STA PendingCount
+    LDA #$01
+    STA $FC
+@done:
     RTS
 
 RegisterWaiting:
@@ -141,6 +165,7 @@ RegisterWaiting:
     RTS
 CheckLocalGameOver:
     LDA PendingCount
+    AND #$7F
     BNE @done
     LDA $075A
     AND $075B
@@ -151,6 +176,7 @@ CheckLocalGameOver:
     STA $E2
     LDA #$00
     STA $E3
+    JSR CancelLocalDeathMusic
     LDA #$80
     STA $FC
 @done:
@@ -189,6 +215,7 @@ PhysicalDeathDispatch:
     JSR CheckLocalGameOver
     JMP @return
 @native:
+    JSR CancelLocalDeathMusic
     LDA #$01
     STA $FC
     LDA #$00
@@ -210,19 +237,50 @@ PhysicalDeathDispatch:
     LDA #$01
     JMP $F2A5
 
+CancelLocalDeathMusic:
+    LDA PendingCount
+    AND #$7F
+    STA PendingCount
+    LDA #$00
+    STA LocalDeathMusic
+    RTS
+
+; The untouched native sound engine plays event $01. Its natural end
+; clears $07B1 and $F4. Resume the retained area cue once, through $FB.
+; If a new area/event has already taken over, never override that cue.
+ServiceLocalDeathMusic:
+    LDA $07B1
+    CMP #$01
+    BEQ @done
+    CMP #$40
+    BEQ @done
+    LDA $FC
+    CMP #$01
+    BEQ @done
+    ORA $FB
+    ORA $F4
+    ORA $07B1
+    BNE CancelLocalDeathMusic
+    LDA LocalDeathMusic
+    STA $FB
+    JMP CancelLocalDeathMusic
+@done:
+    RTS
+
 ; One bounded spawn search per HUD service tick. Carry requests a native
 ; checkpoint reload when no living anchor or safe floor remains.
 ServiceLocalRespawns:
     LDA $E2
     CMP #$01
-    BNE @idle
+    BNE @transition
     LDA $E3
     CMP #$03
-    BNE @idle
+    BNE @transition
     LDA $07F8
     ORA $07F9
     ORA $07FA
     BNE @clock_running
+    JSR CancelLocalDeathMusic
     ; Let the native TIME UP sequence finish. Restore waiting lives
     ; only at the checkpoint dispatcher to avoid charging them twice.
     LDA $075A
@@ -232,7 +290,20 @@ ServiceLocalRespawns:
     BPL @idle
     SEC
     RTS
+@transition:
+    ; Do not interrupt the incoming area, time-up or game-over music.
+    JSR CancelLocalDeathMusic
+    LDA #$00
+    CLC
+    RTS
 @clock_running:
+    LDA PendingCount
+    BPL @waiting
+    JSR ServiceLocalDeathMusic
+    LDA PendingCount
+    AND #$7F
+    BEQ @idle
+@waiting:
     LDA $DF
     BNE @idle
     LDX #$03
@@ -634,6 +705,7 @@ SpawnExtra:
     RTS
 
 PrepareCollectiveDeath:
+    JSR CancelLocalDeathMusic
     LDA $7FFE
     BEQ @return
     SEC

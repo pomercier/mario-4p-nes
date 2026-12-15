@@ -1,4 +1,34 @@
-# v1.2.0 validation record — 2026-12-14
+# v1.2.1 validation record — 2026-12-15
+
+Individual deaths previously requested square-channel effect $10 (pipe entry). They now select the native event music $01. The original sound engine, music data and single-player sequence are unchanged. The cold respawn service retains the current area cue and requests it on the next available HUD service tick after the native melody finishes. Multiple overlapping fatalities share the same melody; incoming area, collective death and game-over cues retain priority.
+
+Output SHA-256: `e5113e0f1db1203f2310bc4fc04ca38e763890bebec7b3e9b5baee73018a196b`.
+
+| Automated checks | Result |
+| --- | --- |
+| Original native death melody | 180 NTSC frames; 56 APU note writes exactly match the original ROM |
+| Character identities / area music | Mario, Luigi, Toad and Peach; native overworld, underground, water and castle cues restored |
+| Overlapping deaths | One complete shared melody, no unwanted restart or pipe request |
+| Death/respawn matrix | 64/64 old PPU, 64/64 new PPU, 16/16 standard-controller assignments; 2,448 scenarios |
+| Pause, checkpoint, timeout, immunity and transition edge cases | 27 passed |
+| Actual warp transitions while waiting | 3 passed |
+| Solo | Four frame traces and original Mario replay identical to v1.2.0 |
+| Actor and world traces | All ten suites byte-identical to v1.2.0 |
+| NTSC timing | 810 scenarios, 233,834 frames, zero missed updates; peak 29,778 CPU cycles |
+| Distribution | Source-only build, Xdelta decode, local IPS round trip and browser decoder agree |
+
+Reproduction:
+
+```sh
+python3 build.py original.nes --both --output-dir build
+ORIGINAL_SOUND_REFERENCE=1 python3 tools/audit_runtime.py --rom original.nes --script tests/local_death_audio.lua --players 1
+AUDIO_PARTY=4321 AUDIO_STAGE=1-4 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_death_audio.lua
+AUDIO_PARTY=4321 AUDIO_OVERLAP=1 python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/local_death_audio.lua
+```
+
+The sound test records actual note-register writes in FCEUX, not just the requested event index. Hardware retest of the new version is pending. Previous release validation is retained below.
+
+## v1.2.0 validation record — 2026-12-14
 
 The new multiplayer death path preserves the other actors' simulation, controller routing, scores and coins. The committed identity mask distinguishes single-player selection from the engine's highest-identity mode. A waiting actor uses the native inactive-life flag, with its remaining life count in the low bits and a distinct permanent-elimination value. The bounded spawn search checks current collision tiles, viewport limits and active actors/enemies. The normal periodic HUD service also services pending respawns. The native hurt timer supplies immunity; no new timer rate or sprite-limit override is used.
 

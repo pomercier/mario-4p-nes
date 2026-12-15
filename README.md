@@ -6,7 +6,7 @@
 
 **Four players. One screen. Original NES hardware.**
 
-![Release](https://img.shields.io/badge/release-v1.2.0-ffcc55?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-v1.2.1-ffcc55?style=for-the-badge)
 ![NES](https://img.shields.io/badge/NTSC-NES-8c7af5?style=for-the-badge)
 ![Validation](https://img.shields.io/badge/FCEUX-64%2F64%20permutations-52b788?style=for-the-badge)
 ![Hardware](https://img.shields.io/badge/Stock%20NES-hardware%20target-52b788?style=for-the-badge)
@@ -17,7 +17,7 @@
 
 ## The whole party is invited
 
-Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Peach. Choose any unique character for each controller. Each player has their own score, coins, lives, power-ups and projectiles. In multiplayer, a fallen player loses one life and returns Small near a surviving teammate, with the native brief hurt immunity. Remaining players keep playing; a player with no lives left stays out. Solo retains its original death sequence.
+Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Peach. Choose any unique character for each controller. Each player has their own score, coins, lives, power-ups and projectiles. In multiplayer, a fallen player loses one life and returns Small near a surviving teammate, with the native brief hurt immunity. Remaining players keep playing; a player with no lives left stays out. Solo retains its original death sequence. Individual multiplayer deaths now play the original death melody instead of the pipe sound, then resume the level music while the survivors keep playing.
 
 | Player selection — v1.1.0 | Gameplay — original NES engine |
 | :---: | :---: |
@@ -27,11 +27,11 @@ Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Pe
 | --- | --- |
 | 1–4 simultaneous players and unique character selection | **64/64** ordered assignments in both FCEUX PPU modes |
 | Individual lives and local multiplayer respawns | **2,448** death/respawn scenarios across both PPU modes and standard controllers |
-| Individual scores and coins | **196** active-controller pause checks and reward ownership fixtures on the current build |
+| Individual scores and coins | Controller ownership and pause/reward fixtures from v1.2.0; death matrix revalidated on v1.2.1 |
 | Small, Super and Fire forms | **16/16** solo and two-player assignments without Four Score |
 | Stock NTSC speed, original sprite limit | **810** timing scenarios, zero missed updates |
 | Four Score optional for 1–2, required for 3–4 | **768** controlled time-bonus awards; no absent-player credit |
-| Compatible mapper-26 cartridge or flash cartridge | v1.2.0 emulator-validated; physical retest pending |
+| Compatible mapper-26 cartridge or flash cartridge | v1.2.1 emulator-validated; physical retest pending |
 
 ## Get the game
 
@@ -83,7 +83,7 @@ python3 build.py original.nes --xdelta
 python3 build.py original.nes --both
 ```
 
-The default build includes character selection and the v1.2.0 individual multiplayer respawn mechanic. Specify `--output-dir` to choose a destination.
+The default build includes character selection, individual multiplayer respawns and the corrected native death melody (v1.2.1). Specify `--output-dir` to choose a destination.
 
 - **Windows:** replace `python3` with `py -3`. Missing ASM6f is downloaded from its pinned upstream release.
 - **macOS:** the builder compiles bundled ASM6f source with the system C compiler. Install Command Line Tools if prompted.
@@ -93,8 +93,8 @@ The default build includes character selection and the v1.2.0 individual multipl
 | Artifact | SHA-256 |
 | --- | --- |
 | Original ROM | `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea` |
-| Mario_4P.xdelta | `2fb4243bfd453e2df47751a8522721f0addd6b078991a60be4d0c489f99eb93c` |
-| Mario_4P.nes | `ddbd4d30bafe6b86cbaaf355ac85fdf8ae8c20684f34e4a35c42cf0bd15c70a4` |
+| Mario_4P.xdelta | `c80ffb0fca2f620591572c69e950290fb3f7effbb23e98e3c1a95bec7086ee4f` |
+| Mario_4P.nes | `e5113e0f1db1203f2310bc4fc04ca38e763890bebec7b3e9b5baee73018a196b` |
 
 ## Developer resources
 

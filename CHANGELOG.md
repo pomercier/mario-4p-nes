@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.2.1 — Correct native death audio (2026-12-15)
+
+- Replace the incorrect pipe-entry sound at individual multiplayer death with the native death melody (event music $01). The original sound engine and note data are unchanged.
+- Allow the full shared three-second melody to finish while the remaining actors continue; overlapping fatalities do not retrigger it in a loop. Restore the area music through its native queue after the melody, without overriding a new area cue.
+- Verify exact APU note-write traces against the original cartridge, overworld/underground/water/castle music restoration, all 2,448 death/respawn scenarios, 810 stock-NTSC timing scenarios with zero missed updates, solo traces and checkpoint/warp handling. Physical retest pending.
+- Publish a new cumulative Xdelta and browser patch metadata. The local IPS generator remains available.
+
 ## v1.2.0 — Individual multiplayer respawns (2026-12-14)
 
 - Keep surviving players in the current area when another selected character dies. Charge exactly one life, remove the waiting actor from native collision, camera and sprite processing, then respawn Small on a safe visible site near the party with the original hurt immunity.

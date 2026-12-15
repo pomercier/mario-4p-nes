@@ -172,6 +172,7 @@ local function individual(choices,initial,port,form)
     local beforeScore=memory.readbyterange(scores[victim],6)
     kill(victim)
     local sawWaiting=false
+    local sawJingle=false
     local survivorPort=port==1 and 2 or 1
     local survivor=choices[survivorPort]
     local beforeX=position(survivor)
@@ -179,7 +180,7 @@ local function individual(choices,initial,port,form)
         frame({[survivorPort]={right=f<12}})
         assert(running(),'collective reset after individual death')
         assert(rb(0xDF)==0,'global freeze')
-        assert(rb(0xFC)~=1,'global death music queued')
+        if rb(0xFC)==1 or rb(0x07B1)==1 then sawJingle=true end
         assert(rb(0x71A)*256+rb(0x71C)>=beforeCamera,'camera rolled back')
         if rb(lives[victim])==129 then
             sawWaiting=true
@@ -192,6 +193,7 @@ local function individual(choices,initial,port,form)
         if sawWaiting and rb(lives[victim])==1 then break end
     end
     assert(sawWaiting and rb(lives[victim])==1,'no individual respawn')
+    assert(sawJingle,'native death music was never queued')
     assert(rb(forms[victim])==0 and rb(immunity[victim])>0,'wrong form or immunity')
     assert(position(survivor)>beforeX,'survivor did not move')
     assert(rb(coins[victim])==beforeCoins and memory.readbyterange(scores[victim],6)==beforeScore,'reward ownership lost')
@@ -215,7 +217,8 @@ local function enemyContact(choices,initial,port)
     wb(0x71+e,0);wb(0x8D+e,144);wb(0xA9+e,1);wb(0xC5+e,0xB0)
     wb(0x1E+e,2);wb(0x3F+e,0xF8);wb(0x58+e,0);wb(0x48C+e,0);wb(0x3D9+e,0)
     assert(waitFor(function() return rb(lives[victim])==129 end,30),'enemy death not local for identity '..victim)
-    assert(running() and rb(0xDF)==0 and rb(0xFC)~=1,'enemy death reset party')
+    assert(running() and rb(0xDF)==0,'enemy death reset party')
+    assert(rb(0xFC)==1 or rb(0x07B1)==1,'enemy death did not queue native jingle')
     for _,other in ipairs(choices) do if other~=victim then assert(rb(lives[other])==2,'other actor killed by contact') end end
     for j=0,5 do wb(0xF+j,0) end
     assert(waitFor(function() return rb(lives[victim])==1 end,220),'no respawn after enemy contact')
