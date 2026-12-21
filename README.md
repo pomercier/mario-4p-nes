@@ -6,7 +6,7 @@
 
 **Four players. One screen. Original NES hardware.**
 
-![Release](https://img.shields.io/badge/release-v1.2.2-ffcc55?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-v1.2.3-ffcc55?style=for-the-badge)
 ![NES](https://img.shields.io/badge/NTSC-NES-8c7af5?style=for-the-badge)
 ![Validation](https://img.shields.io/badge/FCEUX-64%2F64%20permutations-52b788?style=for-the-badge)
 ![Hardware](https://img.shields.io/badge/Stock%20NES-hardware%20target-52b788?style=for-the-badge)
@@ -31,7 +31,7 @@ Play the original Super Mario Bros. levels together as Mario, Luigi, Toad and Pe
 | Small, Super and Fire forms | **16/16** solo and two-player assignments without Four Score |
 | Stock NTSC speed, original sprite limit | **810** timing scenarios, zero missed updates |
 | Four Score optional for 1–2, required for 3–4 | **768** controlled time-bonus awards; no absent-player credit |
-| Compatible mapper-26 cartridge or flash cartridge | v1.2.2 emulator-validated; physical retest pending |
+| Compatible mapper-26 cartridge or flash cartridge | v1.2.3 emulator-validated; physical retest pending |
 
 ## Get the game
 
@@ -83,7 +83,7 @@ python3 build.py original.nes --xdelta
 python3 build.py original.nes --both
 ```
 
-The default build includes character selection, individual multiplayer respawns, the corrected native death melody, and full Starman/Fire Flower flashing for all four characters (v1.2.2). Specify `--output-dir` to choose a destination.
+The default build includes character selection, individual multiplayer respawns, the corrected native death melody, full Starman/Fire Flower flashing for all four characters, and fixed cloud bonus areas (v1.2.3). Specify `--output-dir` to choose a destination.
 
 - **Windows:** replace `python3` with `py -3`. Missing ASM6f is downloaded from its pinned upstream release.
 - **macOS:** the builder compiles bundled ASM6f source with the system C compiler. Install Command Line Tools if prompted.
@@ -93,8 +93,8 @@ The default build includes character selection, individual multiplayer respawns,
 | Artifact | SHA-256 |
 | --- | --- |
 | Original ROM | `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea` |
-| Mario_4P.xdelta | `dc6facbbd278bdcfaafb4d270ba5cda6a8ec6388fa5a53c06b18aae203fb76f9` |
-| Mario_4P.nes | `a074cb35744fbe8566b3d2aeb986516510989563572701cd32cd484f23ca4c5c` |
+| Mario_4P.xdelta | `e9ed821fc5aaf22f5a3c4343fe38f3f2bb0825722204518410fa326bc671f08a` |
+| Mario_4P.nes | `c7f246a47c085cde0a884fa926c2f4046c50b6d561da8137a2db73faa8c815b6` |
 
 ## Developer resources
 

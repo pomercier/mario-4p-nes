@@ -66,6 +66,36 @@ SelectSharedRoomExit:
     LDA $0758
     CMP #$08
     BEQ @vine
+    ; Cloud bonus pit exit ($0743 != 0, timer not expired): wait until every
+    ; living actor across both identity pairs has exited the bottom (YPage >= 4),
+    ; then set all four entrance slots to fall-from-sky ($03) and reload.
+    LDA $0759
+    BNE @non_cloud
+    LDA $0743
+    BEQ @non_cloud
+    LDY #$01
+@pit_check:
+    LDA $075A,Y
+    BMI @pit_extra
+    LDA $00A7,Y
+    CMP #$04
+    BCC @done
+@pit_extra:
+    LDA $01AE,Y
+    BMI @pit_next
+    LDA $0180,Y
+    CMP #$04
+    BCC @done
+@pit_next:
+    DEY
+    BPL @pit_check
+    LDA #$00
+    STA $0758
+    LDY #$03
+    STY $01AC
+    STY $01AD
+    JMP $B0DD
+@non_cloud:
     ; The native pit-room and other non-vine routes are preserved.
     LDA $0461
     BEQ @regular_exit

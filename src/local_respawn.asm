@@ -48,6 +48,13 @@ LocalDeathDispatch:
     LDX $0B
     JMP RestoreRespawnBank
 @pit:
+    ; Cloud bonus areas ($0743 != 0, timer not expired) exit to the main level
+    ; at the bottom of the screen instead of killing the falling actor.
+    LDA $0759
+    BNE @pit_death
+    LDA $0743
+    BNE @cloud_pit
+@pit_death:
     JSR CanRespawnLocally
     BCC @native_pit
     PLA
@@ -55,6 +62,33 @@ LocalDeathDispatch:
     JSR RecordLocalDeath
     LDX $EE
     JMP RestoreRespawnBank
+@cloud_pit:
+    LDY #$04
+    STY $07
+    ; Keep horizontal scrolling unlocked while another living actor is still
+    ; on screen in the cloud bonus area; lock once all living actors have left.
+    LDY #$01
+@cloud_scroll:
+    LDA $075A,Y
+    BMI @cloud_scroll_extra
+    LDA $00A7,Y
+    CMP #$02
+    BCC @cloud_no_lock
+@cloud_scroll_extra:
+    LDA $01AE,Y
+    BMI @cloud_scroll_next
+    LDA $0180,Y
+    CMP #$02
+    BCC @cloud_no_lock
+@cloud_scroll_next:
+    DEY
+    BPL @cloud_scroll
+    LDA #$01
+    STA $0723
+@cloud_no_lock:
+    PLA
+    LDX #$00
+    JMP $BE32
 @native_pit:
     JSR CancelLocalDeathMusic
     PLA

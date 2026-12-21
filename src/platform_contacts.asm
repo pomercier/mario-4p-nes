@@ -13,16 +13,22 @@ ExtraPlatformContact:
     BCS ExtraSmallPlatform
 .endif
     JSR $8453
-    ; Type29 falls only while occupied. Native A has already run movement;
-    ; advance it here only if B stands on it and neither A actor did. Thus
-    ; mixed occupancy never causes a second physics step on the same frame.
+    ; Type29 falls only while occupied; Type2A (cloud lift) starts moving right
+    ; once any actor stands on it. Native A has already run movement; handle
+    ; Pair B occupancy here without duplicating a physics step.
     LDX $0B
-    LDA $16,X
-    CMP #$29
-    BNE ExtraPlatformCarry
     LDA $03A1,X
     AND $03A7,X
     BMI ExtraPlatformCarry
+    LDA $16,X
+    CMP #$2A
+    BNE @check29
+    LDA #$10
+    STA $3F,X
+    BNE ExtraPlatformCarry
+@check29:
+    CMP #$29
+    BNE ExtraPlatformCarry
     TSX
     LDA $0101,X
     AND $0102,X
@@ -37,11 +43,6 @@ ExtraPlatformCarry:
     STA $00
     LDY #$01
     JSR $8461
-    LDX $0B
-    LDA $8D,X
-    SEC
-    SBC $6260,X
-    STA $00
     LDY #$00
     JSR $8461
 RestorePlatformContacts:

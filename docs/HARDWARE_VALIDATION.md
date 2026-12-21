@@ -1,4 +1,31 @@
-# v1.2.2 validation record — 2026-12-21
+# v1.2.3 validation record — 2026-12-21
+
+Cloud bonus areas (World 2-1, 3-1, 5-2, and 6-2) now activate the right-moving cloud lift (`$2A`) when any character—including Toad or Peach—lands on it (`src/platform_contacts.asm`), and preserve native cloud bonus exits (`$0743 != 0`, `$0759 == 0`) instead of treating bottom-of-screen exits as multiplayer pit deaths (`src/local_respawn.asm`, `src/warp_room.asm`). Horizontal scrolling stays unlocked while teammates remain on screen, and all living actors across both identity pairs coordinate a clean fall-from-sky return (`$03`) to the parent level.
+
+Output SHA-256: `c7f246a47c085cde0a884fa926c2f4046c50b6d561da8137a2db73faa8c815b6`.
+
+| Automated checks | Result |
+| --- | --- |
+| World 2-1 cloud bonus (all 15 character combinations + reversed orders) | 17 / 17 passed (`plat_dx=59` over 60 frames matching `smb.nes`, zero deaths, clean return) |
+| Other cloud bonus zones (Worlds 3-1, 5-2, 6-2 across 1P/2P/4P) | 12 / 12 passed (`$2B` and `$34` cloud levels) |
+| Ordinary non-cloud pit death regression | Passed (individual multiplayer death intact in World 2-1 main area) |
+| Warp-vine regression (`tests/warp_spiny.lua`) | 64 / 64 passed |
+| Starman & Fire Flower animation (`tests/star_flower_animation.lua`) | 20 / 20 passed |
+| Native death audio (`tests/local_death_audio.lua`) | Passed (180-frame native event `$01`, area music resumed) |
+| Unit tests & reproducibility | 9 / 9 Python unit tests passed; two independent builds match byte for byte |
+| Distribution | Source-only build, Xdelta decode, local IPS round trip and browser manifest verified |
+
+Reproduction:
+
+```sh
+python3 build.py original.nes --both --output-dir build
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/cloud_bonus_areas.lua
+python3 tools/create_ips.py original.nes build/Mario_4P.nes build/Mario_4P.ips
+```
+
+Hardware retest of v1.2.3 is pending. Previous release validation is retained below.
+
+## v1.2.2 validation record — 2026-12-21
 
 Toad and Peach's sprite attribute bytes (`$018C`/`$018D`) now retain palette 2 in normal play, room entry, individual respawn, and non-star partner draws while allowing `$AD70` (Starman) and `Cold_State0C` (Fire Flower) to cycle palettes 0–3 directly. Removing the unconditional `AND #$FC; ORA #$02` mask from `DrawPlayerB_AttrBank` saves 8 CPU cycles per normal frame, and a Bank-1 ROM helper (`$C478`) guards the fallback renderer from cold boot onward.
 

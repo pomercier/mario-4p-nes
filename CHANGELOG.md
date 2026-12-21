@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.2.3 — Cloud bonus areas: moving platform & bonus exit (2026-12-21)
+
+- Activate the right-moving cloud lift (`$2A`) when Toad or Peach stands on it, matching Mario and Luigi (`$3F,X = $10`) and carrying all passengers across World 2-1, 3-1, 5-2 and 6-2 sky bonus zones.
+- Preserve native cloud bonus exits (`$0743 != 0`, timer not expired) instead of intercepting pit falls as multiplayer deaths. Keep horizontal scrolling unlocked while teammates remain on the cloud, then coordinate a clean fall-from-sky return (`EntranceType = $03`) for all living players once every living actor exits the bottom.
+- Verify all 15 non-empty character combinations plus reversed controller orders in World 2-1, all four cloud bonus zones (2-1, 3-1, 5-2, 6-2), ordinary non-cloud pit deaths, 64/64 warp-vine cases, 20/20 Starman/Fire Flower cases, v1.2.1 death audio, and 9/9 Python unit tests. Physical retest pending.
+- Publish a new cumulative Xdelta and updated browser patcher metadata. The local IPS generator remains available.
+
 ## v1.2.2 — Star mode & Fire Flower flashing for all four characters (2026-12-21)
 
 - Preserve Starman and Fire Flower palette cycling for Toad and Peach instead of unconditionally forcing sprite palette 2 during rendering.
