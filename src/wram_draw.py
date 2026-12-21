@@ -350,15 +350,7 @@ def _emit_player_drawer(label, custom, physical_b=False, has_cold_clip=False):
     def emit_attr_and_bank(extra_custom_bank=True):
         if custom and extra_custom_bank:
             return ["    JSR DrawPlayerB_AttrBank"]
-        out = []
-        if custom:
-            out.extend([
-                "    LDA $03C3,X",
-                "    AND #$FC",
-                "    ORA #$02",
-            ])
-        else:
-            out.append("    LDA $03C3,X")
+        out = ["    LDA $03C3,X"]
         lbl_f = pfx + "attr_r_" + str(len(lines))
         out.extend([
             "    STA $04",
@@ -786,8 +778,8 @@ def wram_assembly(bank2_pages=0, bank2_src=0xC000, bank2_dst=0x6D00,
             "    LDA $0180,X",
             "    CMP #$02",
             "    BCS @pdep_pit",
-            "    TXA",
-            "    BCC @pdep_attr",
+            "    LDA #$02",
+            "    BNE @pdep_attr",
             "@pdep_pit:",
             "    LDA $09",
             "    LSR A",
@@ -808,15 +800,15 @@ def wram_assembly(bank2_pages=0, bank2_src=0xC000, bank2_dst=0x6D00,
             "    DEX",
             "    BPL @pdep",
             "    RTS",
-            "NativeExtraSvc:",
-            "    JSR SwapPairsEntry",
-            "    JSR $AD70",
-            "    JMP SwapPairsEntry",
             "FallbackPairB:",
             "    JSR SwapPairsEntry",
             "    LDA #$01",
             "    STA $C000",
             "    JMP $CF90",
+            "NativeExtraSvc:",
+            "    LDA #$01",
+            "    STA $C000",
+            "    JMP $C469",
             "",
         ])
     else:
@@ -908,8 +900,6 @@ def wram_assembly(bank2_pages=0, bank2_src=0xC000, bank2_dst=0x6D00,
         "    ADC CustomBaseBank,X",
         "    STA $01C6,X",
         "    LDA $03C3,X",
-        "    AND #$FC",
-        "    ORA #$02",
         "    STA $04",
         "    LDA $013A,X",
         "    AND #$02",

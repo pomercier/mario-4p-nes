@@ -528,6 +528,8 @@ PipePairParticipants:
     bind = assemble_code('flag-pose-bind', bind_source, bind_labels)
     if bind_labels['NormalPose'] != 0xF7C4 or bind_labels['RemapBaseBank'] != 0xF7E7:
         raise ValueError('Unexpected flag mapper linkage.')
+    replace(7, 0xF7AA, bytes.fromhex('a50429fc09028504'),
+        bytes.fromhex('bd9a07d0032078c4'))
     replace(7, 0xF7B7, bytes.fromhex(
         'bd5d044a4a4ac91a9002a9178500b5e5c902d010bd1107f004a91a8500'
         'a50018691a8500a500187de7f79dc60160b0c00848'), bind)

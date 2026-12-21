@@ -692,7 +692,7 @@ SpawnExtra:
     STA $01A2,X
     STA $019C,X
     STA $6236,X
-    TXA
+    LDA #$02
     STA $018C,X
     LDA $0A
     BEQ @swimming

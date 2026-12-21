@@ -1,4 +1,29 @@
-# v1.2.1 validation record — 2026-12-15
+# v1.2.2 validation record — 2026-12-21
+
+Toad and Peach's sprite attribute bytes (`$018C`/`$018D`) now retain palette 2 in normal play, room entry, individual respawn, and non-star partner draws while allowing `$AD70` (Starman) and `Cold_State0C` (Fire Flower) to cycle palettes 0–3 directly. Removing the unconditional `AND #$FC; ORA #$02` mask from `DrawPlayerB_AttrBank` saves 8 CPU cycles per normal frame, and a Bank-1 ROM helper (`$C478`) guards the fallback renderer from cold boot onward.
+
+Output SHA-256: `a074cb35744fbe8566b3d2aeb986516510989563572701cd32cd484f23ca4c5c`.
+
+| Automated checks | Result |
+| --- | --- |
+| All `(star_player, flower_player)` permutations | 16 / 16 passed across Mario, Luigi, Toad and Peach (pre, during `$DF`, post, and Star expiry) |
+| Star player forms (Small, Super, Fire) | 4 / 4 additional Toad/Peach form checks passed (20 total cases in `tests/star_flower_animation.lua`) |
+| Non-star teammate palettes | Verified Mario=0, Luigi=1, Toad=2, Peach=2 before, during, and after every Star/Flower event |
+| Native death audio regression | 180-frame native event `$01` verified, zero pipe requests, area music resumed |
+| Unit tests & reproducibility | 9 / 9 Python unit tests passed; two independent builds match byte for byte |
+| Distribution | Source-only build, Xdelta decode, local IPS round trip and browser decoder verified |
+
+Reproduction:
+
+```sh
+python3 build.py original.nes --both --output-dir build
+python3 tools/audit_runtime.py --rom build/Mario_4P.nes --script tests/star_flower_animation.lua
+python3 tools/create_ips.py original.nes build/Mario_4P.nes build/Mario_4P.ips
+```
+
+Hardware retest of v1.2.2 is pending. Previous release validation is retained below.
+
+## v1.2.1 validation record — 2026-12-15
 
 Individual deaths previously requested square-channel effect $10 (pipe entry). They now select the native event music $01. The original sound engine, music data and single-player sequence are unchanged. The cold respawn service retains the current area cue and requests it on the next available HUD service tick after the native melody finishes. Multiple overlapping fatalities share the same melody; incoming area, collective death and game-over cues retain priority.
 

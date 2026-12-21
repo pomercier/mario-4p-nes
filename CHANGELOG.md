@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.2.2 — Star mode & Fire Flower flashing for all four characters (2026-12-21)
+
+- Preserve Starman and Fire Flower palette cycling for Toad and Peach instead of unconditionally forcing sprite palette 2 during rendering.
+- Keep Toad and Peach on sprite palette 2 during normal play, room entry, individual respawns, and non-star partner draws (including when their partner holds a Star), while saving 8 CPU cycles per normal frame on the resident WRAM draw path.
+- Verify all 16 `(star_player, flower_player)` permutations across Mario, Luigi, Toad and Peach, Small/Super/Fire forms, partner palette preservation, clean normal-palette restoration after Star expiration, v1.2.1 death audio, 9 Python unit tests, and stock-NTSC timing with zero missed updates. Physical retest pending.
+- Publish a new cumulative Xdelta and updated browser patcher metadata. The local IPS generator remains available.
+
 ## v1.2.1 — Correct native death audio (2026-12-15)
 
 - Replace the incorrect pipe-entry sound at individual multiplayer death with the native death melody (event music $01). The original sound engine and note data are unchanged.

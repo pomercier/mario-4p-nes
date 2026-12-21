@@ -25,37 +25,7 @@ SharedDraw:
 .if BATCH_EXTRA_PLAYER_SERVICE
 .org $C44B
 PostDrawExtraPair:
-    LDA $079A
-    ORA $079B
-    BNE NativeExtraService
-    LDA $A7
-    ORA $A8
-    CMP #$02
-    BCS NativeExtraService
-    ; In the normal vertical pages without a star, the native worker
-    ; restores player palette bits and publishes the prior A/B buttons.
-    LDA $03C4
-    AND #$FC
-    ORA #$01
-    STA $03C4
-    LDA $E1
-    AND #$C0
-    STA PreviousExtraActions+1
-    LDA $03C3
-    AND #$FC
-    STA $03C3
-    LDA $E0
-    AND #$C0
-    STA PreviousExtraActions
-    LDA #$00
-    STA $E1
-    STA $E0
-    LDX #$FF
-    RTS
-NativeExtraService:
 .if RESIDENT_PREVIOUS_ACTIONS
-    ; The native star service writes both previous-button bytes. Preserve the
-    ; first pair's physical records while using the native fallback.
     LDA $0151
     PHA
     LDA $0152
@@ -63,6 +33,40 @@ NativeExtraService:
     JSR $AD70
     JMP $CD5D
 .else
-    JMP $AD70
+    JSR $AD70
+    LDX #$01
+@fix_extra_pal:
+    LDA $079A,X
+    BNE @next_extra_pal
+    LDA $A7,X
+    CMP #$02
+    BCS @next_extra_pal
+    LDA $03C3,X
+    AND #$FC
+    ORA #$02
+    STA $03C3,X
+@next_extra_pal:
+    DEX
+    BPL @fix_extra_pal
+    RTS
+.pad $C469,$EA
+NativeStarService:
+    JSR $C000
+    JSR PostDrawExtraPair
+    JSR $C000
+    LDA #$06
+    STA $C000
+    RTS
+.pad $C478,$EA
+CustomPaletteAttr:
+    LDA $0C,X
+    CMP #$0C
+    BEQ @keep
+    LDA $04
+    AND #$FC
+    ORA #$02
+    STA $04
+@keep:
+    RTS
 .endif
 .endif

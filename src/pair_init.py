@@ -17,7 +17,7 @@ def assembly(cartridge_ram=True,player_source='',resident_player_boxes=False):
     # has actually executed it, then copy its entrance animation and physics.
     # Physical rewards/forms and controller/sprite identity belong to B.
     keep={0xE5,0xE6,0x075A,0x075B,0x075E,0x075F,0x07ED,0x07EE,0x07F3,0x07F4,
-          0x01C8,0x01C9,0xE0,0xE1,0x06F6,0x06F7}
+          0x01C8,0x01C9,0xE0,0xE1,0x06F6,0x06F7,0x03C3,0x03C4}
     pairs=[(int(a,16),int(b,16)) for a,b,_,_ in re.findall(
         r'LDA \$([0-9A-F]+)\s+LDY \$([0-9A-F]+)\s+STA \$([0-9A-F]+)\s+STY \$([0-9A-F]+)',player_source)]
     assert pairs,'Player context is required to initialize native entrances'
@@ -30,5 +30,6 @@ def assembly(cartridge_ram=True,player_source='',resident_player_boxes=False):
     for index in range(2):
         lines += ['SEC',f'LDA ${0x17E+index:04X}','SBC #$08',f'STA ${0x17E+index:04X}',
                   f'LDA ${0x17C+index:04X}','SBC #$00',f'STA ${0x17C+index:04X}']
-    lines += ['LDA #$00','STA $623C','RTS']
+    lines += ['LDA $03C3','ORA #$02','STA $018C','STA $018D',
+              'LDA #$00','STA $623C','RTS']
     return '\n'.join(lines)+'\n'

@@ -108,7 +108,7 @@ def cold_assembly(base_addr=BANK3_COLD_BASE):
         "    STA $0170,X",
         "    LDA $018C,X",
         "    AND #$FC",
-        "    ORA $B171,X",
+        "    ORA #$02",
         "    STA $018C,X",
         "    LDA #$00",
         "    CLC",
